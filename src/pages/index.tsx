@@ -4,7 +4,7 @@ import Portfolio from "../design/Pages/Portfolio";
 export default function Home() {
     const contents: PortfolioType = {
         title: "みのむねっと",
-        copyright: "minomura naoya",
+        copyright: "minobun",
         contents: [
             {
                 tag: "list",
