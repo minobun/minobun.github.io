@@ -97,6 +97,7 @@ button:disabled{opacity:.4}
   </div>
   <p class="sub" id="cam-msg" role="status"></p>
   <p class="note">映像と写真はこの画面に映すだけで、保存も送信もしません。顔の位置を探す処理も、このサイトに置いたプログラムを端末の中で動かしています。<a href="/about-games/">プライバシーとクレジット</a></p>
+  <p class="note"><a href="./checklist/">手で確かめる方法つきのチェックリスト（文字だけで読めます）</a></p>
 </section>
 
 <section class="screen hidden" id="s-check">
@@ -124,7 +125,7 @@ button:disabled{opacity:.4}
   <div class="areas" id="end-areas"></div>
   <ul class="leftlist" id="end-left"></ul>
   <p>あとは時間に余裕をもって出るだけです。楽しんできてください。</p>
-  <div class="startbtns"><button type="button" class="pri" id="b-again">もう一度チェックする</button></div>
+  <div class="startbtns"><button type="button" class="pri" id="b-again">もう一度チェックする</button><a class="btn" href="./checklist/">直し方のチェックリストを見る</a></div>
 </section>
 
 <video id="vid" playsinline muted autoplay class="hidden"></video>
@@ -132,12 +133,12 @@ button:disabled{opacity:.4}
 <script type="module">
 const $=i=>document.getElementById(i);
 const STEPS=[
- {t:'顔を合わせる',sub:'顔が真ん中に来るように持つ',r:'face',tip:'明るいほうを向くと見やすくなります。暗いときは上の「ライト」で画面のふちを白く光らせます。',c:[]},
- {t:'髪・寝癖',sub:'顔を左右にゆっくり向ける',r:'hair',tip:'跳ねは根元を少し濡らして乾かし直すと戻りやすいです。',c:['てっぺん・つむじが立っていない','横と耳の上が跳ねていない','肩や襟にフケや抜け毛がない']},
- {t:'後頭部・襟足',sub:'3秒タイマーで頭の後ろを撮る',r:'snap',snap:1,tip:'「3秒タイマーで撮る」を押したら、画面を頭に向けたままスマホを頭の後ろへ。撮れた写真は保存されず、次へ進むと消えます。',c:['後頭部に寝癖や潰れがない','襟足がはねていない','首の後ろの毛が目立たない']},
- {t:'目元',sub:'目頭と目尻を見る',r:'eyes',tip:'目やには少し湿らせたティッシュで、目頭から外へそっと拭きます。',c:['目頭に目やにがない','まつ毛や眉にゴミがない','眉の飛び出た毛がない']},
- {t:'鼻',sub:'少しあごを上げる',r:'nose',tip:'鼻毛は抜かずに、鼻毛用ハサミかトリマーで出ている分だけ切るのが安全です。テカリはあぶらとり紙で。',c:['鼻毛が出ていない','鼻の頭・小鼻がテカっていない','鼻の下に汚れがない']},
- {t:'口元・ヒゲ',sub:'あごを上げて首まで見る',r:'mouth',tip:'剃り残しは毛の流れに沿ってもう一度だけ当てると、肌が荒れにくいです。',c:['口の端・鼻の下に剃り残しがない','あごの下・首に剃り残しがない','唇が荒れていない','歯に食べ物が挟まっていない']},
+ {t:'顔を合わせる',sub:'顔が真ん中に来るように持つ',r:'face',hand:'',tip:'明るいほうを向くと見やすくなります。暗いときは上の「ライト」で画面のふちを白く光らせます。',c:[]},
+ {t:'髪・寝癖',sub:'顔を左右にゆっくり向ける',r:'hair',hand:'手のひらで頭のてっぺんから後ろへなでて、浮く毛がないか。耳の上も指でなでる。',tip:'跳ねは根元を少し濡らして乾かし直すと戻りやすいです。',c:['てっぺん・つむじが立っていない','横と耳の上が跳ねていない','肩や襟にフケや抜け毛がない']},
+ {t:'後頭部・襟足',sub:'3秒タイマーで頭の後ろを撮る',r:'snap',snap:1,hand:'後頭部を手のひら全体でなでて、へこみや立った束がないか。襟足は下から上へ指でなでる。',tip:'「3秒タイマーで撮る」を押したら、画面を頭に向けたままスマホを頭の後ろへ。撮れた写真は保存されず、次へ進むと消えます。',c:['後頭部に寝癖や潰れがない','襟足がはねていない','首の後ろの毛が目立たない']},
+ {t:'目元',sub:'目頭と目尻を見る',r:'eyes',hand:'洗った薬指で目頭をそっと触って、ざらつきや固まりがないか。眉は指でなでて流れを整える。',tip:'目やには少し湿らせたティッシュで、目頭から外へそっと拭きます。',c:['目頭に目やにがない','まつ毛や眉にゴミがない','眉の飛び出た毛がない']},
+ {t:'鼻',sub:'少しあごを上げる',r:'nose',hand:'鼻の下を指でなでて、毛先が触れないか。鼻の頭を指先で触ってベタつかないか。',tip:'鼻毛は抜かずに、鼻毛用ハサミかトリマーで出ている分だけ切るのが安全です。テカリはあぶらとり紙で。',c:['鼻毛が出ていない','鼻の頭・小鼻がテカっていない','鼻の下に汚れがない']},
+ {t:'口元・ヒゲ',sub:'あごを上げて首まで見る',r:'mouth',hand:'指の腹で、あご・あごの下・首・口の端を毛の流れと逆になでて、ザラッとしたら剃り残し。歯の間は舌でなぞる。',tip:'剃り残しは毛の流れに沿ってもう一度だけ当てると、肌が荒れにくいです。',c:['口の端・鼻の下に剃り残しがない','あごの下・首に剃り残しがない','唇が荒れていない','歯に食べ物が挟まっていない']},
  {t:'カメラに映らないところ',sub:'',sug:1,r:null,tip:'',c:['口のにおい（ガムやタブレットを持つ）','爪が伸びていない・汚れていない','服にシワ・シミ・毛玉がない','靴が汚れていない','香水はつけすぎていない','ハンカチ・ティッシュを持った']}
 ];
 const N=STEPS.length;
@@ -244,7 +245,7 @@ function render(){
   if(s.snap&&!stream)h+=`<label class="btn snapbtn pri" for="f-snap">頭の後ろを撮る<input id="f-snap" type="file" accept="image/*" capture="user" class="hidden"></label>`;
   h+=s.c.map((c,k)=>`<button type="button" class="item" data-k="${k}" aria-pressed="${!!ck[i+'_'+k]}"><i></i>${c}</button>`).join('');
   $('items').innerHTML=h;
-  const tip=$('tip');tip.textContent=s.tip;tip.classList.toggle('hidden',!s.tip||tipHidden);
+  const tip=$('tip'),tt=s.hand?'手で確かめる：'+s.hand:s.tip;tip.textContent=tt;tip.classList.toggle('hidden',!tt||tipHidden);
   [...$('dots').children].forEach((d,a)=>{d.className=a===i?'now':(a<i||done(a)?'done':'')});
   $('b-back').disabled=i===0;
   okLabel();
@@ -262,9 +263,9 @@ $('items').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)
 $('b-ok').addEventListener('click',()=>{
   const s=STEPS[i];if(s.c.length&&!s.c.some((c,k)=>ck[i+'_'+k]))s.c.forEach((c,k)=>ck[i+'_'+k]=true);
   if(s.snap)clearSnap();
-  if(i<N-1){i++;cur=null;render()}else finish();
+  tipHidden=false;if(i<N-1){i++;cur=null;render()}else finish();
 });
-$('b-back').addEventListener('click',()=>{if(i>0){if(STEPS[i].snap)clearSnap();i--;cur=null;render()}});
+$('b-back').addEventListener('click',()=>{if(i>0){if(STEPS[i].snap)clearSnap();tipHidden=false;i--;cur=null;render()}});
 $('b-zin').addEventListener('click',()=>{zf=Math.min(zf*1.35,6)});
 $('b-zout').addEventListener('click',()=>{zf=Math.max(zf/1.35,.4)});
 $('b-light').addEventListener('click',e=>{const on=stage.classList.toggle('light');e.currentTarget.setAttribute('aria-pressed',on)});
