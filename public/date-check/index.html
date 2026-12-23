@@ -61,7 +61,7 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 .dots i.done{background:#8fcfcd}
 .dots i.now{background:#fff;width:20px;border-radius:4px}
 .timer{font-variant-numeric:tabular-nums;opacity:.85}
-.status{position:absolute;left:50%;top:max(44px,calc(env(safe-area-inset-top) + 32px));transform:translateX(-50%);font-size:12px;background:rgba(0,0,0,.45);padding:3px 12px;border-radius:999px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.status{position:absolute;left:50%;top:max(78px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);font-size:14px;background:rgba(0,0,0,.6);padding:3px 12px;border-radius:999px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:300;background:rgba(0,0,0,.35)}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:rgba(18,20,19,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:26px 26px 0 0;padding:16px 16px max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:10px 12px}
 .left .sheet{grid-template-columns:80px minmax(0,1fr)}
@@ -103,7 +103,7 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
   <h1 class="serif">デート前に、<br>ちょっと確認してみよう。</h1>
   <p class="lead">インストールなしで、天気を見るくらいの手軽さで。</p>
   <p class="safe"><b>カメラの映像は保存も送信もしません。<br>この画面に映すだけです。</b><small>顔の位置を探す処理も、このサイトに置いたプログラムを端末の中で動かしています。カメラはブラウザに元からある機能を使っています。</small></p>
-  <div class="hand" role="group" aria-label="ボタンを置く側"><button type="button" id="h-right" aria-pressed="true">右手で操作</button><button type="button" id="h-left" aria-pressed="false">左手で操作</button></div>
+  <div class="hand" role="group" aria-label="ボタンを置く側"><button type="button" id="h-left" aria-pressed="false">左手で操作</button><button type="button" id="h-right" aria-pressed="true">右手で操作</button></div>
   <div class="go">
     <button class="pri" id="b-cam" type="button">カメラで始める</button>
     <a class="btn" href="./checklist/">文字だけのチェックリスト</a>
@@ -231,6 +231,7 @@ function status(){
   const s=STEPS[i],el=$('status');let t='';
   if(s.snap&&snapImg)t='この画面に一時的に出しているだけ。保存も送信もしません';
   else if(s.snap&&!stream)t='';
+  else if(i===0)t='顔が真ん中に来るように持って、画面をタップ';
   else if(flState==='loading')t='準備中…';
   else if(flState==='off')t='真ん中をアップにしています';
   else if(!lms||(stream&&performance.now()-lmAt>1500))t='顔を探しています（見つかるまで全体を映します）';
