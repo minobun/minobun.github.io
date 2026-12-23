@@ -103,7 +103,7 @@ button:disabled{opacity:.4}
 </section>
 
 <section class="screen hidden" id="s-check">
-  <div class="bar"><div class="dots" id="dots"></div><div class="tools"><button type="button" id="b-light" aria-pressed="false">ライト</button><button type="button" id="b-hand">左手</button></div><span class="timer" id="timer">5:00</span></div>
+  <div class="bar"><div class="dots" id="dots"></div><div class="tools"><button type="button" id="b-hand">左手</button></div><span class="timer" id="timer">5:00</span></div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <div class="chip" id="chip"></div>
@@ -136,7 +136,7 @@ button:disabled{opacity:.4}
 <script type="module">
 const $=i=>document.getElementById(i);
 const STEPS=[
- {t:'顔を合わせる',sub:'顔が真ん中に来るように持つ',r:'face',hand:'',tip:'明るいほうを向くと見やすくなります。暗いときは上の「ライト」で画面のふちを白く光らせます。',c:[]},
+ {t:'顔を合わせる',sub:'顔が真ん中に来るように持つ',r:'face',hand:'',tip:'明るいほうを向くと見やすくなります。',c:[]},
  {t:'髪・寝癖',sub:'顔を左右にゆっくり向ける',r:'hair',hand:'手のひらで頭のてっぺんから後ろへなでて、浮く毛がないか。耳の上も指でなでる。',tip:'跳ねは根元を少し濡らして乾かし直すと戻りやすいです。',c:['てっぺん・つむじが立っていない','横と耳の上が跳ねていない','肩や襟にフケや抜け毛がない']},
  {t:'後頭部・襟足',sub:'3秒タイマーで頭の後ろを撮る',r:'snap',snap:1,hand:'後頭部を手のひら全体でなでて、へこみや立った束がないか。襟足は下から上へ指でなでる。',tip:'「3秒タイマーで撮る」を押したら、画面を頭に向けたままスマホを頭の後ろへ。撮れた写真は保存されず、次へ進むと消えます。',c:['後頭部に寝癖や潰れがない','襟足がはねていない','首の後ろの毛が目立たない']},
  {t:'目元',sub:'目頭と目尻を見る',r:'eyes',hand:'洗った薬指で目頭をそっと触って、ざらつきや固まりがないか。眉は指でなでて流れを整える。',tip:'目やには少し湿らせたティッシュで、目頭から外へそっと拭きます。',c:['目頭に目やにがない','まつ毛や眉にゴミがない','眉の飛び出た毛がない']},
@@ -274,7 +274,6 @@ $('b-ok').addEventListener('click',()=>{
 $('b-back').addEventListener('click',()=>{if(i>0){if(STEPS[i].snap)clearSnap();tipHidden=false;i--;cur=null;render()}});
 $('b-zin').addEventListener('click',()=>{zf=Math.min(zf*1.35,6)});
 $('b-zout').addEventListener('click',()=>{zf=Math.max(zf/1.35,.4)});
-$('b-light').addEventListener('click',e=>{const on=stage.classList.toggle('light');e.currentTarget.setAttribute('aria-pressed',on)});
 $('b-hand').addEventListener('click',e=>{const l=$('s-check').classList.toggle('left');e.currentTarget.textContent=l?'右手':'左手';try{localStorage.setItem('dc-hand',l?'left':'right')}catch(x){}});
 try{if(localStorage.getItem('dc-hand')==='left'){$('s-check').classList.add('left');$('b-hand').textContent='右手'}}catch(x){}
 
