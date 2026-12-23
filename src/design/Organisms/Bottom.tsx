@@ -4,7 +4,7 @@ export default function Bottom({ copyright }: { copyright: string }) {
   return (
     <Container>
       <Text textAlign="center">
-        <Link href="/about-games/" color="blue.600" textDecoration="underline">ゲームのプライバシーとクレジット</Link>
+        <Link href="/about-games/" color="blue.600" textDecoration="underline">プライバシーとクレジット</Link>
       </Text>
       <Text textAlign="center">2022-{new Date().getFullYear()} &copy; {copyright}</Text>
     </Container>

@@ -32,7 +32,8 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 .steps{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid var(--line)}
 .steps li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .steps b{flex:none;color:var(--ac);font-weight:500;font-size:15px;width:1.2em}
-.safe{margin:0 0 16px;font-size:15px;line-height:1.6}
+.hero{display:grid;place-items:center;margin:4px 0 14px}.hero svg{width:min(70%,240px);height:auto}
+.safe{margin:0 0 14px;text-align:center;font-size:15px;line-height:1.6}
 .safe small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
 .hand{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin:0 0 12px}
 .hand button{flex:1;min-height:40px;border:0;background:transparent;font-size:14px;color:var(--sub)}
@@ -46,6 +47,7 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 #s-check{position:fixed;inset:0;background:#000;color:#fff}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px 28px;background:linear-gradient(rgba(0,0,0,.55),transparent);display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;font-size:13px}
+.x{pointer-events:auto;width:40px;height:40px;min-height:40px;padding:0;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px}
 .dots{display:flex;gap:7px}
 .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
 .dots i.done{background:#8fcfcd}
@@ -91,13 +93,14 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 <section class="page" id="s-start"><div class="wrap">
   <p class="mark">会う前の5分チェック</p>
   <h1 class="serif">デート前に、<br>ちょっと確認してみよう。</h1>
-  <p class="lead">インカメを鏡にして、気になるところを順番にアップで。インストールはいりません。</p>
-  <ol class="steps">
-    <li><b>1</b><span>スマホを顔の正面で持って始めます。</span></li>
-    <li><b>2</b><span>髪、後頭部、目元、鼻、口元の順に、画面がその場所をアップにします。</span></li>
-    <li><b>3</b><span>大丈夫なところをタップ。チェックしなくても「次へ」で進めます。</span></li>
-  </ol>
-  <p class="safe"><b>カメラの映像は、保存も送信もしません。この画面に映すだけです。</b><small>カメラはブラウザに元からある機能で動かしていて、使うときはブラウザが許可を聞いてきます。</small></p>
+  <div class="hero" aria-hidden="true">
+    <svg viewBox="0 0 240 200"><circle cx="120" cy="100" r="92" fill="var(--soft)"/>
+    <rect x="72" y="18" width="96" height="172" rx="18" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+    <circle cx="120" cy="30" r="3" fill="var(--sub)"/>
+    <g transform="translate(78 44) scale(.7)" color="var(--ink)" id="hero-face"></g>
+    <g fill="var(--ac)"><circle cx="120" cy="60" r="4"/><circle cx="104" cy="92" r="4"/><circle cx="120" cy="108" r="4"/><circle cx="120" cy="128" r="4"/></g></svg>
+  </div>
+  <p class="safe"><b>カメラはブラウザの機能を使い、映像は保存も送信もしません。</b></p>
   <div class="hand" role="group" aria-label="ボタンを置く側"><button type="button" id="h-right" aria-pressed="true">右手で操作</button><button type="button" id="h-left" aria-pressed="false">左手で操作</button></div>
   <div class="go">
     <button class="pri" id="b-cam" type="button">カメラで始める</button>
@@ -109,7 +112,7 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 
 <section id="s-check" class="hidden">
   <canvas id="cv"></canvas>
-  <div class="top"><div class="dots" id="dots"></div><span class="timer" id="timer">5:00</span></div>
+  <div class="top"><button type="button" class="x" id="b-x" aria-label="やめて最初に戻る">✕</button><div class="dots" id="dots"></div><span class="timer" id="timer">5:00</span></div>
   <div class="status hidden" id="status"></div>
   <div class="count hidden" id="count" aria-live="assertive"></div>
   <div class="sheet">
@@ -139,11 +142,11 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 const $=i=>document.getElementById(i);
 const STEPS=[
  {t:'顔を合わせる',sub:'顔が真ん中に来るように持つ',r:'face',hand:'',tip:'明るいほうを向くと見やすくなります。',c:[]},
- {t:'髪・寝癖',sub:'顔を左右にゆっくり向ける',r:'hair',hand:'手のひらで頭のてっぺんから後ろへなでて、浮く毛がないか。耳の上も指でなでる。',tip:'跳ねは指先で根元から逆向きに押さえて、毛先をつまんで流れを整えます。',c:['てっぺん・つむじが立っていない','横と耳の上が跳ねていない','肩や襟にフケや抜け毛がない']},
- {t:'後頭部・襟足',sub:'3秒タイマーで頭の後ろを撮る',r:'snap',snap:1,hand:'後頭部を手のひら全体でなでて、へこみや立った束がないか。襟足は下から上へ指でなでる。',tip:'「3秒タイマーで撮る」を押したら、画面を頭に向けたままスマホを頭の後ろへ。撮れた写真はこの画面に一時的に出すだけで、保存も送信もしません。次へ進むかページを閉じると消えます。',c:['後頭部に寝癖や潰れがない','襟足がはねていない','首の後ろの毛が目立たない']},
- {t:'目元',sub:'目頭と目尻を見る',r:'eyes',hand:'ティッシュ越しに薬指で目頭をそっと触って、ざらつきや固まりがないか。眉は指でなでて流れを整える。',tip:'目やにはティッシュの角で、目頭から外へそっと拭きます。',c:['目頭に目やにがない','まつ毛や眉にゴミがない','眉の飛び出た毛がない']},
- {t:'鼻',sub:'少しあごを上げる',r:'nose',hand:'鼻の下を指でなでて、毛先が触れないか。鼻の頭を指先で触ってベタつかないか。',tip:'鼻毛は抜かずに、鼻毛用ハサミかトリマーで出ている分だけ切るのが安全です。テカリはあぶらとり紙で。',c:['鼻毛が出ていない','鼻の頭・小鼻がテカっていない','鼻の下に汚れがない']},
- {t:'口元・ヒゲ',sub:'あごを上げて首まで見る',r:'mouth',hand:'指の腹で、あご・あごの下・首・口の端を毛の流れと逆になでて、ザラッとしたら剃り残し。歯の間は舌でなぞる。',tip:'剃り残しは毛の流れに沿ってもう一度だけ当てると、肌が荒れにくいです。',c:['口の端・鼻の下に剃り残しがない','あごの下・首に剃り残しがない','唇が荒れていない','歯に食べ物が挟まっていない']},
+ {t:'髪・寝癖',sub:'顔を左右にゆっくり向ける',r:'hair',hand:'頭をなでて、浮く毛がないか',tip:'跳ねは指先で根元から逆向きに押さえて、毛先をつまんで流れを整えます。',c:['てっぺん・つむじが立っていない','横と耳の上が跳ねていない','肩や襟にフケや抜け毛がない']},
+ {t:'後頭部・襟足',sub:'3秒タイマーで頭の後ろを撮る',r:'snap',snap:1,hand:'後頭部と襟足をなでて、へこみや立った毛がないか',tip:'「3秒タイマーで撮る」を押したら、画面を頭に向けたままスマホを頭の後ろへ。撮れた写真はこの画面に一時的に出すだけで、保存も送信もしません。次へ進むかページを閉じると消えます。',c:['後頭部に寝癖や潰れがない','襟足がはねていない','首の後ろの毛が目立たない']},
+ {t:'目元',sub:'目頭と目尻を見る',r:'eyes',hand:'ティッシュ越しに目頭をそっと触る',tip:'目やにはティッシュの角で、目頭から外へそっと拭きます。',c:['目頭に目やにがない','まつ毛や眉にゴミがない','眉の飛び出た毛がない']},
+ {t:'鼻',sub:'少しあごを上げる',r:'nose',hand:'鼻の下をなでて、毛先が触れないか',tip:'鼻毛は抜かずに、鼻毛用ハサミかトリマーで出ている分だけ切るのが安全です。テカリはあぶらとり紙で。',c:['鼻毛が出ていない','鼻の頭・小鼻がテカっていない','鼻の下に汚れがない']},
+ {t:'口元・ヒゲ',sub:'あごを上げて首まで見る',r:'mouth',hand:'あごの下を下から上へなでて、ザラッとしないか',tip:'剃り残しは毛の流れに沿ってもう一度だけ当てると、肌が荒れにくいです。',c:['口の端・鼻の下に剃り残しがない','あごの下・首に剃り残しがない','唇が荒れていない','歯に食べ物が挟まっていない']},
  {t:'カメラに映らないところ',sub:'',sug:1,r:null,tip:'',c:['口のにおい（ガムやタブレットを持つ）','爪が伸びていない・汚れていない','服にシワ・シミ・毛玉がない','靴が汚れていない','香水はつけすぎていない','ハンカチ・ティッシュを持った']}
 ];
 
@@ -229,7 +232,7 @@ function render(){
   const s=STEPS[i];
   $('s-check').classList.toggle('noncam',!!s.sug);
   $('st-title').innerHTML=s.t+(s.sug?' <small style="font-size:12px;color:#8fcfcd">（提案）</small>':'');
-  $('st-hand').textContent=s.hand?'手で：'+s.hand:(s.sug?'カメラには映らないけれど、相手が気づきやすいところです。':s.sub);
+  $('st-hand').textContent=s.hand?'手で：'+s.hand:(s.sug?'映らないけど、気づかれやすいところ':s.sub);
   $('art').innerHTML=window.faceArt?.(ART[s.r]||'')||'';
   $('art').classList.toggle('hidden',!ART[s.r]);
   let h='';
@@ -285,7 +288,7 @@ function gest(){const a=[...pts.values()],n=a.length,x=a.reduce((s,p)=>s+p[0],0)
 
 /* start / end */
 function startTimer(){tEnd=Date.now()+300000;clearInterval(tick);const f=()=>{const r=Math.max(0,Math.round((tEnd-Date.now())/1000));$('timer').textContent=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`};f();tick=setInterval(f,1000)}
-function begin(){i=0;ck={};cur=null;show('s-check');startTimer();render();if(!running){running=true;requestAnimationFrame(frame)}if(!loadStarted){loadStarted=true;loadFL()}}
+function begin(){i=0;ck={};cur=null;show('s-check');try{history.pushState({c:1},'')}catch(e){}startTimer();render();if(!running){running=true;requestAnimationFrame(frame)}if(!loadStarted){loadStarted=true;loadFL()}}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null}
 $('b-cam').addEventListener('click',async()=>{
   $('cam-msg').textContent='';
@@ -315,6 +318,10 @@ function finish(){
 $('b-again').addEventListener('click',()=>{if(photoImg){URL.revokeObjectURL(photoImg.src);photoImg=null}show('s-start')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){stopCam();clearInterval(tick);show('s-start');$('cam-msg').textContent='画面を離れたのでカメラを止めました。もう一度「カメラで始める」を押してください。'}});
 addEventListener('pagehide',stopCam);
+function quit(){clearSnap();stopCam();clearInterval(tick);if(photoImg){URL.revokeObjectURL(photoImg.src);photoImg=null}show('s-start')}
+$('b-x').addEventListener('click',()=>{if(history.state?.c)history.back();else quit()});
+addEventListener('popstate',()=>{if(!$('s-check').classList.contains('hidden'))quit()});
+{const g=document.getElementById('hero-face');if(g&&window.faceArt)g.innerHTML=window.faceArt('eyes').replace(/^<svg[^>]*>|<\/svg>$/g,'')}
 setTimeout(()=>{if(!loadStarted){loadStarted=true;loadFL()}},300);
 </script>
 </body>
