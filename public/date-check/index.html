@@ -27,8 +27,9 @@ button:focus-visible,.btn:focus-within,a:focus-visible{outline:3px solid var(--a
 .page{position:fixed;inset:0;overflow-y:auto;padding:max(28px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
 .wrap{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
 .mark{font-size:13px;color:var(--sub);letter-spacing:.08em;margin:0 0 18px}
-h1{font-size:min(34px,7.2vw);line-height:1.25;margin:0 0 12px}
+h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .nw{white-space:nowrap}
+.oneline{white-space:nowrap;font-size:min(17px,3.8vw)}
 .hero{display:grid;place-items:center;margin:0 0 16px}.hero img{width:min(62%,230px);height:auto}
 .endart{display:grid;place-items:center;margin:0 0 14px}.endart img{width:min(52%,200px);height:auto}
 .pic{width:44px;height:44px;border-radius:12px;background:#fff;padding:3px;object-fit:contain;flex:none}
@@ -119,7 +120,7 @@ h1{font-size:min(34px,7.2vw);line-height:1.25;margin:0 0 12px}
 <section class="page" id="s-start"><div class="wrap">
   <p class="mark">会う前の5分チェック</p>
   <h1 class="serif"><span class="nw">デート前に、</span><br><span class="nw">ちょっと確認してみよう。</span></h1>
-  <p class="lead">インストールなしで、天気を見るくらいの手軽さで。</p>
+  <p class="lead oneline">インストールなしで天気を見るくらいの手軽さで</p>
   <div class="hero"><img src="./img/15183.svg" alt="" width="230" height="247"></div>
   <p class="safe"><b>カメラの映像は保存も送信もしません。<br>この画面に映すだけです。</b><small>顔の位置を探す処理も、このサイトに置いたプログラムを端末の中で動かしています。カメラはブラウザに元からある機能を使っています。</small></p>
   <div class="hand" role="group" aria-label="ボタンを置く側"><button type="button" id="h-left" aria-pressed="false">左手で操作</button><button type="button" id="h-right" aria-pressed="true">右手で操作</button></div>
