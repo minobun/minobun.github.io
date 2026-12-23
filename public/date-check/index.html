@@ -45,23 +45,22 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 .msg{color:#b4532a;font-size:14px;margin:8px 0 0}
 /* check */
 #s-check{position:fixed;inset:0;background:#000;color:#fff}
-#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px 28px;background:linear-gradient(rgba(0,0,0,.55),transparent);display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;font-size:13px}
 .x{pointer-events:auto;width:40px;height:40px;min-height:40px;padding:0;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px}
 .mid{display:flex;flex-direction:column;align-items:center;gap:6px}
 #area{font-size:22px;font-weight:500;text-shadow:0 1px 6px rgba(0,0,0,.5)}
-.flash{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);font-size:44px;font-weight:600;color:#0f1a1a;background:#8fcfcd;border-radius:999px;padding:6px 26px;opacity:0;pointer-events:none}
+.flash{position:absolute;left:50%;top:38%;width:76px;height:76px;margin:-38px 0 0 -38px;display:grid;place-items:center;font-size:40px;color:#0f1a1a;background:rgba(143,207,205,.92);border-radius:50%;opacity:0;pointer-events:none}
 .flash.on{animation:fl .5s ease}
-@keyframes fl{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}30%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@keyframes fl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .item.todo{font-weight:600}
-.item.now{background:rgba(143,207,205,.16);color:#fff;box-shadow:inset 3px 0 0 #8fcfcd}
+.item.now{background:rgba(143,207,205,.16);color:#fff}
 .item.now i{border-color:#8fcfcd;border-width:2px}
 .dots{display:flex;gap:7px}
 .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
 .dots i.done{background:#8fcfcd}
 .dots i.now{background:#fff;width:20px;border-radius:4px}
 .timer{font-variant-numeric:tabular-nums;opacity:.85}
-#inset{position:absolute;left:50%;transform:translateX(-50%);top:max(104px,calc(env(safe-area-inset-top) + 92px));width:min(68vw,340px);aspect-ratio:4/3;border-radius:20px;box-shadow:0 0 0 2px #8fcfcd,0 8px 24px rgba(0,0,0,.5);pointer-events:none;background:#000}
 .status{position:absolute;left:50%;top:max(78px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);font-size:14px;z-index:2;background:rgba(0,0,0,.6);padding:3px 12px;border-radius:999px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:300;background:rgba(0,0,0,.35)}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:rgba(18,20,19,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:26px 26px 0 0;padding:16px 16px max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:10px 12px}
@@ -115,9 +114,8 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 
 <section id="s-check" class="hidden">
   <canvas id="cv"></canvas>
-  <canvas id="inset" class="hidden"></canvas>
   <div class="top"><button type="button" class="x" id="b-x" aria-label="やめて最初に戻る">✕</button><div class="mid"><b class="serif" id="area"></b><div class="dots" id="dots"></div></div><span class="timer" id="timer">5:00</span></div>
-  <div class="flash" id="flash" aria-hidden="true">OK</div>
+  <div class="flash" id="flash" aria-hidden="true">✓</div>
   <div class="status hidden" id="status"></div>
   <div class="count hidden" id="count" aria-live="assertive"></div>
   <div class="sheet">
@@ -190,7 +188,7 @@ const IDX={
  chin:[152,148,377,172,397,17,175,199]
 };
 function bbox(pts,W,H){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of pts){const x=q.x*W,y=q.y*H;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return{x0,y0,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
-function band(){const r=cv.getBoundingClientRect(),sh=document.querySelector('.sheet').getBoundingClientRect(),ins=$('inset');let t0=0;if(!ins.classList.contains('hidden')){const ir=ins.getBoundingClientRect();t0=(ir.bottom-r.top)/r.height}let t1=(sh.top-r.top)/r.height;if(t1-t0<.3){t0=0;t1=Math.max(t1,.35)}return[t0,t1]}
+function band(){const r=cv.getBoundingClientRect(),sh=document.querySelector('.sheet').getBoundingClientRect();return[0,Math.max(.4,(sh.top-r.top)/r.height)]}
 const K={eyes:[1.3,2.6,0],brows:[1.25,2.2,0],nostrils:[2.4,2.6,.1],nose:[1.7,1.3,0],philtrum:[1.7,2,0],lips:[1.6,2.6,0],chin:[1.5,3,.6]};
 function region(r,W,H,A,b,z,pn){
   let cx=W/2,cy=H/2,w=W,h=H;
@@ -209,8 +207,11 @@ function region(r,W,H,A,b,z,pn){
 }
 function fit(){const d=Math.min(devicePixelRatio||1,3),r=cv.getBoundingClientRect(),W=Math.round(r.width*d),H=Math.round(r.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}}
 let lastSt=0;
-let icur=null;
-const ic=$('inset'),ictx=ic.getContext('2d');
+// one fixed camera view that fills the screen; it does not follow the face.
+// For each point, the zoom is worked out once and then held still.
+let lock=null;
+function cover(W,H,A){let w=W,h=W/A;if(h>H){h=H;w=H*A}return{cx:W/2,cy:H/2,w,h}}
+function clampBox(q,W,H,A){let w=Math.min(q.w,W),h=w/A;if(h>H){h=H;w=h*A}const cx=Math.min(Math.max(q.cx,w/2),W-w/2),cy=Math.min(Math.max(q.cy,h/2),H-h/2);return{cx,cy,w,h}}
 function frame(now){
   if(!running)return;requestAnimationFrame(frame);
   if($('s-check').classList.contains('hidden'))return;
@@ -220,22 +221,24 @@ function frame(now){
   if(s.snap&&snapImg)S=snapImg;else if(stream){S=vid;live=true}else if(!s.snap)S=photoImg;
   ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
   if(now-lastSt>400){lastSt=now;status()}
-  const showInset=!!S&&!s.snap&&s.c.length>0&&!!lms;
-  ic.classList.toggle('hidden',!showInset);
   if(!S)return;
   const W=S.videoWidth||S.naturalWidth||S.width,H=S.videoHeight||S.naturalHeight||S.height;if(!W||!H)return;
   if(live)detectVideo(now);
-  // main view: the whole face, between the zoom window and the panel
-  const t=region(s.snap?'snap':'face',W,H,cv.width/cv.height,band(),1,[0,0]);
-  if(!cur||cur.W!==W)cur={...t,W};else for(const k of['cx','cy','w','h'])cur[k]+=(t[k]-cur[k])*.22;
+  const A=cv.width/cv.height,base=cover(W,H,A);
+  let t=base;
+  const key=s.c.length&&!s.snap?s.c[p][1]:null;
+  if(key&&lms){
+    if(!lock||lock.k!==key+i+'_'+p||lock.W!==W){
+      const z=region(key,W,H,A,band(),1,[0,0]);
+      // gentle zoom toward the spot, kept above the panel
+      const g={cx:base.cx+(z.cx-base.cx)*.9,cy:base.cy+(z.cy-base.cy)*.9,w:base.w+(z.w-base.w)*.55};
+      lock={k:key+i+'_'+p,W,box:clampBox({...g,h:g.w/A},W,H,A)};
+    }
+    t=lock.box;
+  }else if(!key)lock=null;
+  t=clampBox({cx:t.cx+pan[0],cy:t.cy+pan[1],w:t.w/zf},W,H,A);
+  if(!cur||cur.W!==W)cur={...t,W};else for(const k of['cx','cy','w','h'])cur[k]+=(t[k]-cur[k])*.08;
   draw(ctx,cv,S,cur,live);
-  // zoom window: the spot being checked
-  if(showInset){
-    const d=Math.min(devicePixelRatio||1,3),r=ic.getBoundingClientRect(),iw=Math.round(r.width*d),ih=Math.round(r.height*d);if(ic.width!==iw||ic.height!==ih){ic.width=iw;ic.height=ih}
-    const u=region(s.c[p][1],W,H,iw/ih,[0,1],zf,pan);
-    if(!icur||icur.W!==W)icur={...u,W};else for(const k of['cx','cy','w','h'])icur[k]+=(u[k]-icur[k])*.25;
-    draw(ictx,ic,S,icur,live);
-  }
 }
 function draw(c,el,S,q,live){c.save();c.imageSmoothingQuality='high';if(live){c.translate(el.width,0);c.scale(-1,1)}c.drawImage(S,q.cx-q.w/2,q.cy-q.h/2,q.w,q.h,0,0,el.width,el.height);c.restore()}
 function status(){
@@ -271,7 +274,7 @@ function labels(){
   const s=STEPS[i],all=s.c.length&&s.c.every((c,k)=>ck[i+'_'+k]);
   $('b-ok').textContent=i===0?'始める':(i===N-1?'おわり':'次へ');
 }
-function goPoint(k){p=k;zf=1;pan=[0,0];icur=null;render()}
+function goPoint(k){p=k;zf=1;pan=[0,0];render()}
 function nextStep(){if(STEPS[i].snap)clearSnap();if(i<N-1){i++;p=0;zf=1;pan=[0,0];cur=null;render()}else finish()}
 function okCurrent(){
   const s=STEPS[i];
