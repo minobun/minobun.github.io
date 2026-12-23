@@ -54,7 +54,9 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px 28px;background:linear-gradient(rgba(0,0,0,.55),transparent);display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;font-size:13px}
 .x{pointer-events:auto;width:40px;height:40px;min-height:40px;padding:0;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px}
 .mid{display:flex;flex-direction:column;align-items:center;gap:6px}
-#area{font-size:19px;font-weight:700;letter-spacing:.02em;background:rgba(0,0,0,.62);padding:4px 16px;border-radius:999px}
+#area{font-size:19px;font-weight:700;letter-spacing:.02em;background:rgba(0,0,0,.62);padding:4px 16px 4px 4px;border-radius:999px;display:inline-flex;align-items:center;gap:10px}
+#area img{width:44px;height:44px;border-radius:50%;background:#fff;padding:3px;object-fit:contain}
+#area span:only-child,#area img.hidden+span{padding-left:12px}
 .focus{font-size:13px;font-weight:600;background:rgba(0,0,0,.62);padding:2px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
 .focus::before{content:"";width:8px;height:8px;border-radius:50%;background:#9aa09c}
 .focus.on::before{background:#8fcfcd;box-shadow:0 0 0 3px rgba(143,207,205,.35)}
@@ -70,7 +72,7 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .dots i.done{background:#8fcfcd}
 .dots i.now{background:#fff;width:20px;border-radius:4px}
 .timer{font-variant-numeric:tabular-nums;opacity:.85}
-.cue{z-index:5;position:fixed;left:16px;right:16px;top:max(104px,calc(env(safe-area-inset-top) + 92px));text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cue{z-index:5;position:fixed;left:16px;right:16px;top:max(124px,calc(env(safe-area-inset-top) + 112px));text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
 .cue b{font-size:24px;line-height:1.35;font-weight:700;background:rgba(0,0,0,.66);padding:8px 16px;border-radius:16px}
 .cue span{font-size:15px;font-weight:600;background:rgba(0,0,0,.55);padding:3px 12px;border-radius:999px}
 .cue em{font-style:normal;font-size:14px;font-weight:600;color:#8fcfcd;background:rgba(0,0,0,.55);padding:2px 12px;border-radius:999px}
@@ -139,12 +141,12 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
     <a class="btn" href="./checklist/">文字だけのチェックリスト</a>
       </div>
   <p class="msg" id="cam-msg" role="status"></p>
-  <p class="links"><span style="color:var(--sub)">版 12/24 02:15</span><a href="/about-games/">プライバシーとクレジット</a></p>
+  <p class="links"><span style="color:var(--sub)">版 12/24 02:20</span><a href="/about-games/">プライバシーとクレジット</a></p>
 </div></section>
 
 <section id="s-check" class="hidden">
   <canvas id="cv"></canvas>
-  <div class="top"><button type="button" class="x" id="b-x" aria-label="やめて最初に戻る">✕</button><div class="mid"><b id="area"></b><span class="focus" id="focus"></span><div class="dots" id="dots"></div></div><span class="timer" id="timer">5:00</span></div>
+  <div class="top"><button type="button" class="x" id="b-x" aria-label="やめて最初に戻る">✕</button><div class="mid"><b id="area"><img id="area-pic" alt="" class="hidden"><span id="area-t"></span></b><span class="focus" id="focus"></span><div class="dots" id="dots"></div></div><span class="timer" id="timer">5:00</span></div>
   <div class="flash" id="flash" aria-hidden="true">✓</div>
   <div class="cue hidden" id="cue"><b id="cue-q"></b><span id="cue-h"></span><i id="cue-s"></i><em id="cue-t"></em></div>
   <div class="swipe" id="swipe" aria-hidden="true"><span class="l">気になる</span><span class="r">大丈夫</span></div>
@@ -187,7 +189,7 @@ const STEPS=[
 let p=0;
 const N=STEPS.length;
 const ART={hair:'hair',snap:'back',eyes:'eyes',nose:'nose',mouth:'mouth'};
-const PIC={hair:'11962',eyes:'28679',nose:'28679',mouth:'28699'};
+const PIC={hair:'11962',snap:'11962',eyes:'28679',nose:'28679',mouth:'28699'};
 let i=0,ck={},stream=null,lms=null,lmAt=0,fl=null,flState='loading',zf=1,pan=[0,0],cur=null,tEnd=0,tick=0,cd=0,snapImg=null,photoImg=null,running=false,loadStarted=false,mode='VIDEO';
 const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 $('dots').innerHTML=STEPS.map(()=>'<i></i>').join('');
@@ -290,14 +292,15 @@ function curArea(){const s=STEPS[i];return s.c.length?s.c[p]:null}
 function render(){
   const s=STEPS[i];
   $('s-check').classList.toggle('noncam',!!s.sug);
-  $('area').textContent=s.t+(s.sug?'（提案）':'');
+  $('area-t').textContent=(s.sug?'':'今は ')+s.t+(s.sug?'（提案）':'');
+  const ap=$('area-pic');if(PIC[s.r]){ap.src='./img/'+PIC[s.r]+'.svg';ap.classList.remove('hidden')}else ap.classList.add('hidden');
   const cp=curArea();
   $('st-title').textContent=s.sug?'さいごに、映らないところ':(cp?cp[0]:s.t);
   $('st-hand').textContent=s.sug?'大丈夫なものをタップ':(s.hand?'手で：'+s.hand:(s.sub||''));
   $('art').classList.add('hidden');
   let h='';
   if(s.snap&&stream)h+=`<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る（音が鳴ったら撮影）'}</button>`;
-  if(!s.sug&&i>0)h+=`<div class="pdots">${PIC[s.r]?`<img class="pic" src="./img/${PIC[s.r]}.svg" alt="">`:''}${s.c.map((c,k)=>{const v=ck[i+'_'+k];return `<i class="${v===true?'d':v==='ng'?'g':''} ${k===p?'n':''}">${v===true?'✓':v==='ng'?'！':''}</i>`}).join('')}<span>${p+1}/${s.c.length}</span></div>`;
+  if(!s.sug&&i>0)h+=`<div class="pdots">${s.c.map((c,k)=>{const v=ck[i+'_'+k];return `<i class="${v===true?'d':v==='ng'?'g':''} ${k===p?'n':''}">${v===true?'✓':v==='ng'?'！':''}</i>`}).join('')}<span>${p+1}/${s.c.length}</span></div>`;
   h+=s.c.map((c,k)=>{const d=!!ck[i+'_'+k],now=!s.sug&&k===p;return `<button type="button" class="item${now?' now':''}${d?'':' todo'}" data-k="${k}" aria-pressed="${d}"><i></i>${c[0]}</button>`}).join('');
   $('items').innerHTML=h;
   const compact=!s.sug;$('s-check').classList.toggle('compact',compact);
