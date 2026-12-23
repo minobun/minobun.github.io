@@ -13,179 +13,172 @@
 <meta property="og:locale" content="ja_JP">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"会う前の5分チェック","alternateName":"デート前の身だしなみチェック","url":"https://minobun.github.io/date-check/","applicationCategory":"LifestyleApplication","operatingSystem":"ブラウザ（スマートフォン推奨）","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"スマホのインカメを鏡にして、寝癖、後頭部、目やに、鼻毛、ヒゲの剃り残し、口元を順番にアップで確かめる身だしなみチェックリスト。インストール不要で、映像や写真は保存も送信もしません。","featureList":["寝癖・髪のチェック","後頭部・襟足を3秒タイマーで撮って確認","目やにのチェック","鼻毛のチェック","ヒゲの剃り残しのチェック","口のにおい・爪・服・靴など持ち物のチェック"]}</script>
 <style>
-:root{color-scheme:light dark;--bg:#f3f1ed;--card:#fff;--ink:#232624;--sub:#6b6e6a;--line:#dedbd4;--ac:#1d5c5e;--acink:#fff;--soft:#e7efee}
-@media(prefers-color-scheme:dark){:root{--bg:#141615;--card:#1d201f;--ink:#ecebe6;--sub:#a3a6a0;--line:#2e3230;--ac:#7cc3c2;--acink:#0f1a1a;--soft:#1a2626}}
+:root{color-scheme:light dark;--bg:#f4f2ee;--card:#fff;--ink:#222523;--sub:#6e716c;--line:#e2dfd8;--ac:#2f6f70;--acink:#fff;--soft:#e6eeed}
+@media(prefers-color-scheme:dark){:root{--bg:#121413;--card:#1c1f1e;--ink:#ecebe6;--sub:#a3a6a0;--line:#2d3130;--ac:#8fcfcd;--acink:#0f1a1a;--soft:#1a2626}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));max-width:600px;margin:0 auto}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.serif{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:500}
 .hidden{display:none!important}
-h1{font-size:30px;line-height:1.15;font-weight:600;margin:4px 0 10px}
-p{margin:0 0 10px}
-.sub{color:var(--sub);font-size:14px}
-button,.btn{font:inherit;font-size:16px;border-radius:999px;min-height:48px;padding:10px 20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button,.btn{font:inherit;font-size:16px;border-radius:999px;min-height:48px;padding:10px 20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;text-decoration:none}
 .pri{background:var(--ac)!important;color:var(--acink)!important;border-color:var(--ac)!important}
-button:focus-visible,.btn:focus-within{outline:3px solid var(--ac);outline-offset:2px}
-button:disabled{opacity:.4}
-.how{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
-.how li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-size:15px}
-.how b{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--ac);display:grid;place-items:center;font-size:14px}
-.startbtns{display:grid;gap:10px;margin-top:auto}
-.startbtns>*{width:100%;min-height:56px;font-size:17px}
-.safe{margin:0;text-align:center;font-size:15px;line-height:1.5;color:var(--ink);background:var(--soft);border-radius:14px;padding:10px 12px}
-.note{font-size:13px;color:var(--sub);margin:10px 0 0}
-.note a{color:var(--ac)}
-/* check screen */
-.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:13px;color:var(--sub)}
-.dots{display:flex;gap:8px;align-items:center}
-.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.dots i.done{background:var(--ac)}
-.dots i.now{background:transparent;box-shadow:0 0 0 2px var(--ac)}
-.timer{font-variant-numeric:tabular-nums;font-size:16px;color:var(--ink)}
-.bar .tools{display:flex;gap:6px}
-.bar .tools button{min-height:36px;padding:4px 12px;font-size:13px}
-.stage{position:relative;flex:1 1 auto;border-radius:24px;overflow:hidden;background:#0d0f0e;border:0 solid #fff;transition:border-width .2s;touch-action:none;min-height:120px}
-.stage.light{border-width:18px}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.chip{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;max-width:calc(100% - 20px)}
-.tip{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;font-size:14px;line-height:1.5;padding:10px 12px;border-radius:14px}
-.count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:600;color:#fff;background:rgba(0,0,0,.35)}
-.zoomer{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
-.zoomer button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;border:0;font-size:22px}
-.panel{flex:none;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-rows:auto 1fr;gap:6px 10px}
-.left .panel{grid-template-columns:92px minmax(0,1fr)}
-.left .zoomer{right:auto;left:10px}
-.tip{right:64px}.left .tip{right:10px;left:64px}
-.left .panel .head{grid-column:2}.left .panel .items{grid-column:2}.left .panel .side{grid-column:1;grid-row:1/3}
-.head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.head h2{font-size:20px;margin:0;line-height:1.2}
-.head span{font-size:13px;color:var(--sub)}
-.tag{font-size:12px;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:0 8px}
-.items{display:grid;gap:6px;align-content:end}
-.item{justify-content:flex-start;text-align:left;border-radius:14px;min-height:44px;padding:8px 12px;font-size:15px;line-height:1.3;width:100%}
-.item i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
-.item[aria-pressed=true]{background:var(--soft);border-color:var(--ac)}
-.item[aria-pressed=true] i{background:var(--ac);border-color:var(--ac)}
-.side{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:8px;justify-content:flex-end}
-.ok{width:92px;height:92px;min-height:92px;border-radius:50%;padding:0;font-size:18px;font-weight:600;line-height:1.2;flex-direction:column;gap:0}
-.ok small{font-size:11px;font-weight:400}
-.back{min-height:44px;padding:0;font-size:14px}
-.snapbtn{width:100%;min-height:48px;margin-bottom:2px}
-.noncam .stage{display:none}
-.noncam .items{align-content:start}
-.noncam .panel{flex:1 1 auto;grid-template-rows:auto 1fr}
+button:focus-visible,.btn:focus-within,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+/* start + end */
+.page{position:fixed;inset:0;overflow-y:auto;padding:max(28px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+.wrap{max-width:460px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.mark{font-size:13px;color:var(--sub);letter-spacing:.08em;margin:0 0 18px}
+h1{font-size:34px;line-height:1.2;margin:0 0 12px}
+.lead{font-size:17px;margin:0 0 22px;color:var(--sub)}
+.steps{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid var(--line)}
+.steps li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.steps b{flex:none;color:var(--ac);font-weight:500;font-size:15px;width:1.2em}
+.safe{margin:0 0 16px;font-size:15px;line-height:1.6}
+.safe small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.hand{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin:0 0 12px}
+.hand button{flex:1;min-height:40px;border:0;background:transparent;font-size:14px;color:var(--sub)}
+.hand button[aria-pressed=true]{background:var(--soft);color:var(--ac);font-weight:600}
+.go{display:grid;gap:10px;margin-top:auto}
+.go>*{width:100%;min-height:56px;font-size:17px}
+.links{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:14px 0 0;font-size:13px}
+.links a{color:var(--sub)}
+.msg{color:#b4532a;font-size:14px;margin:8px 0 0}
+/* check */
+#s-check{position:fixed;inset:0;background:#000;color:#fff}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 18px 28px;background:linear-gradient(rgba(0,0,0,.55),transparent);display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;font-size:13px}
+.dots{display:flex;gap:7px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.done{background:#8fcfcd}
+.dots i.now{background:#fff;width:20px;border-radius:4px}
+.timer{font-variant-numeric:tabular-nums;opacity:.85}
+.status{position:absolute;left:50%;top:max(44px,calc(env(safe-area-inset-top) + 32px));transform:translateX(-50%);font-size:12px;background:rgba(0,0,0,.45);padding:3px 12px;border-radius:999px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:300;background:rgba(0,0,0,.35)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:rgba(18,20,19,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:26px 26px 0 0;padding:16px 16px max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:10px 12px}
+.left .sheet{grid-template-columns:80px minmax(0,1fr)}
+.info{grid-column:1;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:start}
+.left .info,.left .items{grid-column:2}
+.art{width:52px;height:60px;color:rgba(255,255,255,.8);--card:#1c1f1e;--ac:#8fcfcd}
+.art svg{width:100%;height:100%}
+.info h2{font-size:20px;margin:0;line-height:1.25}
+.info p{margin:2px 0 0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.75)}
+.items{grid-column:1;display:grid;gap:2px}
+.item{justify-content:flex-start;text-align:left;border:0;border-radius:12px;background:transparent;color:#fff;min-height:44px;padding:8px 6px;font-size:15px;line-height:1.3;width:100%}
+.item i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5)}
+.item[aria-pressed=true] i{background:#8fcfcd;border-color:#8fcfcd;box-shadow:inset 0 0 0 4px rgba(18,20,19,.78)}
+.item[aria-pressed=true]{color:rgba(255,255,255,.65)}
+.snapbtn{width:100%;min-height:46px;background:transparent;color:#8fcfcd;border:1px solid #8fcfcd;margin-bottom:4px}
+.side{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:10px;justify-content:flex-end;align-items:center}
+.left .side{grid-column:1}
+.side button{border:0;color:#fff;background:rgba(255,255,255,.12);padding:0}
+.b-back{width:52px;height:52px;min-height:52px;font-size:13px}
+.b-all{width:80px;min-height:40px;font-size:13px}
+.b-next{width:80px;height:80px;min-height:80px;font-size:17px;background:#8fcfcd!important;color:#0f1a1a!important;font-weight:600}
+.noncam #cv,.noncam .status{display:none}
+.noncam .sheet{top:max(48px,calc(env(safe-area-inset-top) + 36px));border-radius:26px 26px 0 0;align-content:start}
+.noncam .side{justify-content:flex-end}
 /* end */
-.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:0 0 12px}
-.areas div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;font-size:14px;text-align:center}
-.areas em{display:block;font-style:normal;font-size:20px;font-weight:600;color:var(--sub)}
+.areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.areas div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;font-size:13px;text-align:center}
+.areas em{display:block;font-style:normal;font-size:18px;color:var(--sub)}
 .areas .ok2 em{color:var(--ac)}
-.leftlist{font-size:14px;color:var(--sub);margin:0 0 12px;padding-left:1.2em;overflow:auto;max-height:30vh}
-@media(max-height:640px){h1{font-size:24px}.how li{padding:6px 10px;font-size:14px}.ok{width:80px;height:80px;min-height:80px}.panel{grid-template-columns:minmax(0,1fr) 80px}.left .panel{grid-template-columns:80px minmax(0,1fr)}.item{min-height:40px;padding:6px 10px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){.stage{transition:none}}
+.leftlist{font-size:14px;color:var(--sub);margin:0 0 14px;padding-left:1.2em}
+@media(max-height:660px){.item{min-height:40px;padding:6px;font-size:14px}.b-next{width:70px;height:70px;min-height:70px}.sheet{grid-template-columns:minmax(0,1fr) 70px}.left .sheet{grid-template-columns:70px minmax(0,1fr)}.art{display:none}.info{grid-template-columns:1fr}h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<section class="screen" id="s-start">
-  <h1>会う前の5分チェック</h1>
-  <p style="font-size:19px;margin-bottom:4px">デート前に、ちょっと確認してみよう。</p>
-  <p class="sub">インストールなしで、天気を見るくらいの手軽さで。</p>
-  <ol class="how">
-    <li><b>1</b><span>「カメラで始める」を押して、スマホを顔の正面で持ちます。</span></li>
-    <li><b>2</b><span>髪、後頭部、目元、鼻、口元の順に、画面がその場所を自動でアップにします。</span></li>
-    <li><b>3</b><span>大丈夫なところをタップ。ボタンは全部右下にあり、チェックしなくても「次へ」で進めます。</span></li>
+<section class="page" id="s-start"><div class="wrap">
+  <p class="mark">会う前の5分チェック</p>
+  <h1 class="serif">デート前に、<br>ちょっと確認してみよう。</h1>
+  <p class="lead">インカメを鏡にして、気になるところを順番にアップで。インストールはいりません。</p>
+  <ol class="steps">
+    <li><b>1</b><span>スマホを顔の正面で持って始めます。</span></li>
+    <li><b>2</b><span>髪、後頭部、目元、鼻、口元の順に、画面がその場所をアップにします。</span></li>
+    <li><b>3</b><span>大丈夫なところをタップ。チェックしなくても「次へ」で進めます。</span></li>
   </ol>
-  <div class="startbtns">
-    <p class="safe"><b>カメラの映像は、保存も送信もしません。この画面に映すだけです。</b><br><span style="font-size:13px;color:var(--sub)">カメラはブラウザに元からある機能で動かしていて、使うときはブラウザが許可を聞いてきます。</span></p>
+  <p class="safe"><b>カメラの映像は、保存も送信もしません。この画面に映すだけです。</b><small>カメラはブラウザに元からある機能で動かしていて、使うときはブラウザが許可を聞いてきます。</small></p>
+  <div class="hand" role="group" aria-label="ボタンを置く側"><button type="button" id="h-right" aria-pressed="true">右手で操作</button><button type="button" id="h-left" aria-pressed="false">左手で操作</button></div>
+  <div class="go">
     <button class="pri" id="b-cam" type="button">カメラで始める</button>
     <label class="btn" for="f-photo">自撮り写真で始める<input id="f-photo" type="file" accept="image/*" capture="user" class="hidden"></label>
   </div>
-  <p class="sub" id="cam-msg" role="status"></p>
-  <p class="note">映像と写真はこの画面に映すだけで、保存も送信もしません。顔の位置を探す処理も、このサイトに置いたプログラムを端末の中で動かしています。<a href="/about-games/">プライバシーとクレジット</a></p>
-  <p class="note"><a href="./checklist/">手で確かめる方法つきのチェックリスト（文字だけで読めます）</a></p>
-</section>
+  <p class="msg" id="cam-msg" role="status"></p>
+  <p class="links"><a href="./checklist/">文字で読むチェックリスト</a><a href="/about-games/">プライバシーとクレジット</a></p>
+</div></section>
 
-<section class="screen hidden" id="s-check">
-  <div class="bar"><div class="dots" id="dots"></div><div class="tools"><button type="button" id="b-hand">左手</button></div><span class="timer" id="timer">5:00</span></div>
-  <div class="stage" id="stage">
-    <canvas id="cv"></canvas>
-    <div class="chip" id="chip"></div>
-    <div class="zoomer"><button type="button" id="b-zin" aria-label="もっと拡大">＋</button><button type="button" id="b-zout" aria-label="拡大をゆるめる">－</button></div>
-    <div class="tip" id="tip"></div>
-    <div class="count hidden" id="count" aria-live="assertive"></div>
-  </div>
-  <div class="panel">
-    <div class="head"><h2 id="st-title"></h2><span id="st-sub"></span></div>
+<section id="s-check" class="hidden">
+  <canvas id="cv"></canvas>
+  <div class="top"><div class="dots" id="dots"></div><span class="timer" id="timer">5:00</span></div>
+  <div class="status hidden" id="status"></div>
+  <div class="count hidden" id="count" aria-live="assertive"></div>
+  <div class="sheet">
+    <div class="info"><div class="art" id="art"></div><div><h2 class="serif" id="st-title"></h2><p id="st-hand"></p></div></div>
     <div class="items" id="items"></div>
     <div class="side">
-      <button type="button" class="back" id="b-back">戻る</button>
-      <button type="button" class="back" id="b-all">ぜんぶOK</button>
-      <button type="button" class="ok pri" id="b-ok"></button>
+      <button type="button" class="b-back" id="b-back" aria-label="戻る">戻る</button>
+      <button type="button" class="b-all" id="b-all">ぜんぶOK</button>
+      <button type="button" class="b-next" id="b-ok">次へ</button>
     </div>
   </div>
 </section>
 
-<section class="screen hidden" id="s-end">
-  <h1 id="end-title">準備できました</h1>
-  <p id="end-sum" style="font-size:18px;font-weight:600"></p>
+<section class="page hidden" id="s-end"><div class="wrap">
+  <p class="mark">会う前の5分チェック</p>
+  <h1 class="serif" id="end-title">準備できました</h1>
+  <p class="lead" id="end-sum"></p>
   <div class="areas" id="end-areas"></div>
   <ul class="leftlist" id="end-left"></ul>
-  <p>あとは時間に余裕をもって出るだけです。楽しんできてください。</p>
-  <div class="startbtns"><button type="button" class="pri" id="b-again">もう一度チェックする</button><a class="btn" href="./checklist/">直し方のチェックリストを見る</a></div>
-</section>
+  <p>あとは時間に余裕をもって出るだけ。楽しんできてください。</p>
+  <div class="go"><button type="button" class="pri" id="b-again">もう一度チェックする</button><a class="btn" href="./checklist/">直し方を見る</a></div>
+</div></section>
 
 <video id="vid" playsinline muted autoplay class="hidden"></video>
-
+<script src="./face-art.js"></script>
 <script type="module">
 const $=i=>document.getElementById(i);
 const STEPS=[
  {t:'顔を合わせる',sub:'顔が真ん中に来るように持つ',r:'face',hand:'',tip:'明るいほうを向くと見やすくなります。',c:[]},
- {t:'髪・寝癖',sub:'顔を左右にゆっくり向ける',r:'hair',hand:'手のひらで頭のてっぺんから後ろへなでて、浮く毛がないか。耳の上も指でなでる。',tip:'跳ねは根元を少し濡らして乾かし直すと戻りやすいです。',c:['てっぺん・つむじが立っていない','横と耳の上が跳ねていない','肩や襟にフケや抜け毛がない']},
+ {t:'髪・寝癖',sub:'顔を左右にゆっくり向ける',r:'hair',hand:'手のひらで頭のてっぺんから後ろへなでて、浮く毛がないか。耳の上も指でなでる。',tip:'跳ねは指先で根元から逆向きに押さえて、毛先をつまんで流れを整えます。',c:['てっぺん・つむじが立っていない','横と耳の上が跳ねていない','肩や襟にフケや抜け毛がない']},
  {t:'後頭部・襟足',sub:'3秒タイマーで頭の後ろを撮る',r:'snap',snap:1,hand:'後頭部を手のひら全体でなでて、へこみや立った束がないか。襟足は下から上へ指でなでる。',tip:'「3秒タイマーで撮る」を押したら、画面を頭に向けたままスマホを頭の後ろへ。撮れた写真はこの画面に一時的に出すだけで、保存も送信もしません。次へ進むかページを閉じると消えます。',c:['後頭部に寝癖や潰れがない','襟足がはねていない','首の後ろの毛が目立たない']},
- {t:'目元',sub:'目頭と目尻を見る',r:'eyes',hand:'洗った薬指で目頭をそっと触って、ざらつきや固まりがないか。眉は指でなでて流れを整える。',tip:'目やには少し湿らせたティッシュで、目頭から外へそっと拭きます。',c:['目頭に目やにがない','まつ毛や眉にゴミがない','眉の飛び出た毛がない']},
+ {t:'目元',sub:'目頭と目尻を見る',r:'eyes',hand:'ティッシュ越しに薬指で目頭をそっと触って、ざらつきや固まりがないか。眉は指でなでて流れを整える。',tip:'目やにはティッシュの角で、目頭から外へそっと拭きます。',c:['目頭に目やにがない','まつ毛や眉にゴミがない','眉の飛び出た毛がない']},
  {t:'鼻',sub:'少しあごを上げる',r:'nose',hand:'鼻の下を指でなでて、毛先が触れないか。鼻の頭を指先で触ってベタつかないか。',tip:'鼻毛は抜かずに、鼻毛用ハサミかトリマーで出ている分だけ切るのが安全です。テカリはあぶらとり紙で。',c:['鼻毛が出ていない','鼻の頭・小鼻がテカっていない','鼻の下に汚れがない']},
  {t:'口元・ヒゲ',sub:'あごを上げて首まで見る',r:'mouth',hand:'指の腹で、あご・あごの下・首・口の端を毛の流れと逆になでて、ザラッとしたら剃り残し。歯の間は舌でなぞる。',tip:'剃り残しは毛の流れに沿ってもう一度だけ当てると、肌が荒れにくいです。',c:['口の端・鼻の下に剃り残しがない','あごの下・首に剃り残しがない','唇が荒れていない','歯に食べ物が挟まっていない']},
  {t:'カメラに映らないところ',sub:'',sug:1,r:null,tip:'',c:['口のにおい（ガムやタブレットを持つ）','爪が伸びていない・汚れていない','服にシワ・シミ・毛玉がない','靴が汚れていない','香水はつけすぎていない','ハンカチ・ティッシュを持った']}
 ];
+
 const N=STEPS.length;
-let i=0,ck={},stream=null,src=null,mirror=false,lms=null,lmAt=0,fl=null,flState='loading',zf=1,pan=[0,0],cur=null,tEnd=0,tick=0,cd=0,snapImg=null,photoImg=null,running=false;
-const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+const ART={hair:'hair',snap:'back',eyes:'eyes',nose:'nose',mouth:'mouth'};
+let i=0,ck={},stream=null,lms=null,lmAt=0,fl=null,flState='loading',zf=1,pan=[0,0],cur=null,tEnd=0,tick=0,cd=0,snapImg=null,photoImg=null,running=false,loadStarted=false,mode='VIDEO';
+const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 $('dots').innerHTML=STEPS.map(()=>'<i></i>').join('');
 const show=id=>['s-start','s-check','s-end'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
 const done=a=>STEPS[a].c.length>0&&STEPS[a].c.every((c,k)=>ck[a+'_'+k]);
 
-/* ---------- face landmarks, loaded from this site ---------- */
+/* face landmarks: program and model are served from this site and run on the device */
 async function loadFL(){
   try{
     const m=await import('./mediapipe/vision_bundle.mjs');
     const fs=await m.FilesetResolver.forVisionTasks(new URL('./mediapipe/wasm',location.href).href);
-    const opts=d=>({baseOptions:{modelAssetPath:new URL('./mediapipe/face_landmarker.task',location.href).href,delegate:d},runningMode:'VIDEO',numFaces:1});
-    try{fl=await m.FaceLandmarker.createFromOptions(fs,opts('GPU'))}catch(e){fl=await m.FaceLandmarker.createFromOptions(fs,opts('CPU'))}
-    flState='ready';
-    if(photoImg)detectImage(photoImg);
+    const o=d=>({baseOptions:{modelAssetPath:new URL('./mediapipe/face_landmarker.task',location.href).href,delegate:d},runningMode:'VIDEO',numFaces:1});
+    try{fl=await m.FaceLandmarker.createFromOptions(fs,o('GPU'))}catch(e){fl=await m.FaceLandmarker.createFromOptions(fs,o('CPU'))}
+    flState='ready';if(photoImg&&!stream)detectImage(photoImg);
   }catch(e){console.warn(e);flState='off'}
-  chip();
 }
-let mode='VIDEO';
 async function setMode(m){if(fl&&mode!==m){await fl.setOptions({runningMode:m});mode=m}}
-async function detectImage(img){if(!fl)return;await setMode('IMAGE');const r=fl.detect(img);lms=r.faceLandmarks?.[0]||null;lmAt=performance.now();chip()}
+async function detectImage(img){if(!fl)return;await setMode('IMAGE');const r=fl.detect(img);lms=r.faceLandmarks?.[0]||null;lmAt=performance.now()}
 let lastDet=0,vts=0;
-async function detectVideo(now){
+function detectVideo(now){
   if(!fl||mode!=='VIDEO'||now-lastDet<90||vid.readyState<2)return;
   lastDet=now;vts=Math.max(vts+1,Math.round(now));
-  try{const r=fl.detectForVideo(vid,vts);const f=r.faceLandmarks?.[0];if(f){lms=f;lmAt=now}}catch(e){}
+  try{const f=fl.detectForVideo(vid,vts).faceLandmarks?.[0];if(f){lms=f;lmAt=now}}catch(e){}
 }
-
-/* ---------- regions ---------- */
-const IDX={
- eyes:[33,133,159,145,362,263,386,374,70,300,105,334,46,276],
- nose:[168,6,197,195,5,4,1,2,98,327,129,358,94,64,294],
- mouth:[2,61,291,0,17,152,172,397,58,288,136,365,148,377]
-};
-function bbox(pts,W,H){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pts){const x=p.x*W,y=p.y*H;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return{x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
+const IDX={eyes:[33,133,159,145,362,263,386,374,70,300,105,334,46,276],nose:[168,6,197,195,5,4,1,2,98,327,129,358,94,64,294],mouth:[2,61,291,0,17,152,172,397,58,288,136,365,148,377]};
+function bbox(pts,W,H){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pts){const x=p.x*W,y=p.y*H;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return{x0,y0,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
+function viewH(){const sh=document.querySelector('.sheet').getBoundingClientRect().height,h=cv.getBoundingClientRect().height;return Math.max(.35,(h-sh)/h)}
 function region(r,W,H){
   const A=cv.width/cv.height;let cx,cy,w,h;
-  if(r==='snap'||r==='full'||!r){cx=W/2;cy=H/2;w=W;h=H}
+  if(r==='snap'||!r){cx=W/2;cy=H/2;w=W;h=H}
   else if(lms){
     const f=bbox(lms,W,H);
     if(r==='face'){cx=f.cx;cy=f.cy;w=f.w*1.5;h=f.h*1.45}
@@ -194,92 +187,79 @@ function region(r,W,H){
       if(r==='eyes'){cx=b.cx;cy=b.cy;w=b.w*1.25;h=b.h*1.8}
       else if(r==='nose'){cx=b.cx;cy=b.cy+b.h*.12;w=b.w*1.7;h=b.h*1.25}
       else{cx=b.cx;cy=b.cy+b.h*.18;w=b.w*1.3;h=b.h*1.55}}
-  }else{ // fallback: fixed spots of a centred face
-    const F={face:[.5,.5,1],hair:[.5,.22,1.7],eyes:[.5,.42,2.6],nose:[.5,.55,3.2],mouth:[.5,.72,2.2]}[r];
-    const s=Math.min(W,H*A);cx=W*F[0];cy=H*F[1];w=s/F[2];h=w/A;
-  }
-  // keep screen aspect, apply user zoom
-  if(w/h<A)w=h*A;else h=w/A;
+  }else{const F={face:[.5,.5,1],hair:[.5,.22,1.7],eyes:[.5,.42,2.6],nose:[.5,.55,3.2],mouth:[.5,.72,2.2]}[r];const s=Math.min(W,H*A);cx=W*F[0];cy=H*F[1];w=s/F[2];h=w/A}
+  // fit the spot into the part of the screen above the sheet
+  const v=viewH();
+  if(w/(h/v)<A)w=(h/v)*A;h=w/A;
   w/=zf;h/=zf;
-  return{cx:cx+pan[0],cy:cy+pan[1],w,h};
+  // shift so the spot sits in the middle of the visible area
+  return{cx:cx+pan[0],cy:cy+pan[1]+h*(.5-.38*v),w,h};
 }
-
-/* ---------- drawing ---------- */
-function fit(){const d=Math.min(devicePixelRatio||1,3),r=stage.getBoundingClientRect();const W=Math.round(r.width*d),H=Math.round(r.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}}
+function fit(){const d=Math.min(devicePixelRatio||1,3),r=cv.getBoundingClientRect(),W=Math.round(r.width*d),H=Math.round(r.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}}
+let lastSt=0;
 function frame(now){
-  if(!running)return;
-  requestAnimationFrame(frame);
-  if($('s-check').classList.contains('hidden')||stage.offsetParent===null)return;
+  if(!running)return;requestAnimationFrame(frame);
+  if($('s-check').classList.contains('hidden'))return;
+  const s=STEPS[i];if(s.sug)return;
   fit();
-  const s=STEPS[i];let S=null,live=false;
-  if(s.snap&&snapImg)S=snapImg;else if(s.snap&&!stream&&photoImg)S=null;else if(stream){S=vid;live=true}else S=photoImg;
-  ctx.fillStyle='#0d0f0e';ctx.fillRect(0,0,cv.width,cv.height);
+  let S=null,live=false;
+  if(s.snap&&snapImg)S=snapImg;else if(stream){S=vid;live=true}else if(!s.snap)S=photoImg;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
+  if(now-lastSt>400){lastSt=now;status()}
   if(!S)return;
   const W=S.videoWidth||S.naturalWidth,H=S.videoHeight||S.naturalHeight;if(!W||!H)return;
   if(live)detectVideo(now);
   const t=region(s.snap?'snap':s.r,W,H);
-  if(!cur||cur.W!==W)cur={...t,W};else{const k=.22;for(const p of['cx','cy','w','h'])cur[p]+= (t[p]-cur[p])*k}
-  const sx=cur.cx-cur.w/2,sy=cur.cy-cur.h/2;
+  if(!cur||cur.W!==W)cur={...t,W};else for(const p of['cx','cy','w','h'])cur[p]+=(t[p]-cur[p])*.22;
   ctx.save();ctx.imageSmoothingQuality='high';
   if(live){ctx.translate(cv.width,0);ctx.scale(-1,1)}
-  ctx.drawImage(S,sx,sy,cur.w,cur.h,0,0,cv.width,cv.height);
+  ctx.drawImage(S,cur.cx-cur.w/2,cur.cy-cur.h/2,cur.w,cur.h,0,0,cv.width,cv.height);
   ctx.restore();
-  if(live&&(now-lastChip>500)){lastChip=now;chip()}
 }
-let lastChip=0;
-function chip(){
-  const s=STEPS[i],c=$('chip');let t='';
+function status(){
+  const s=STEPS[i],el=$('status');let t='';
   if(s.snap&&snapImg)t='この画面に一時的に出しているだけ。保存も送信もしません';
-  else if(stream||photoImg){
-    if(flState==='loading')t='顔の位置合わせを準備中…';
-    else if(flState==='off')t='自動の位置合わせが使えないため、真ん中をアップにしています';
-    else if(!lms||performance.now()-lmAt>1500&&stream)t='顔を探しています';
-    else t='顔の位置を端末の中で探してアップ中（送信なし）';
-    if(stream&&vid.videoWidth)t+=`・${vid.videoWidth}×${vid.videoHeight}`;
-  }
-  c.textContent=t;
+  else if(s.snap&&!stream)t='';
+  else if(flState==='loading')t='準備中…';
+  else if(flState==='off')t='真ん中をアップにしています';
+  else if(!lms||(stream&&performance.now()-lmAt>1500))t='顔を探しています';
+  el.textContent=t;el.classList.toggle('hidden',!t);
 }
-
-/* ---------- steps ---------- */
 function render(){
   const s=STEPS[i];
   $('s-check').classList.toggle('noncam',!!s.sug);
-  $('st-title').innerHTML=s.t+(s.sug?' <span class="tag">提案</span>':'');
-  $('st-sub').textContent=s.sub;
+  $('st-title').innerHTML=s.t+(s.sug?' <small style="font-size:12px;color:#8fcfcd">（提案）</small>':'');
+  $('st-hand').textContent=s.hand?'手で：'+s.hand:(s.sug?'カメラには映らないけれど、相手が気づきやすいところです。':s.sub);
+  $('art').innerHTML=window.faceArt?.(ART[s.r]||'')||'';
+  $('art').classList.toggle('hidden',!ART[s.r]);
   let h='';
-  if(s.snap&&stream)h+=`<button type="button" class="snapbtn pri" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで撮る'}</button>`;
-  if(s.snap&&!stream)h+=`<label class="btn snapbtn pri" for="f-snap">頭の後ろを撮る<input id="f-snap" type="file" accept="image/*" capture="user" class="hidden"></label>`;
+  if(s.snap&&stream)h+=`<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る'}</button>`;
+  if(s.snap&&!stream)h+=`<label class="btn snapbtn" for="f-snap">頭の後ろを撮る<input id="f-snap" type="file" accept="image/*" capture="user" class="hidden"></label>`;
   h+=s.c.map((c,k)=>`<button type="button" class="item" data-k="${k}" aria-pressed="${!!ck[i+'_'+k]}"><i></i>${c}</button>`).join('');
   $('items').innerHTML=h;
-  const tip=$('tip'),tt=s.hand?'手で確かめる：'+s.hand:s.tip;tip.textContent=tt;tip.classList.toggle('hidden',!tt||tipHidden);
   [...$('dots').children].forEach((d,a)=>{d.className=a===i?'now':(a<i||done(a)?'done':'')});
-  $('b-back').disabled=i===0;
-  okLabel();
-  zf=1;pan=[0,0];chip();
-  if(s.snap&&$('b-snap'))$('b-snap').onclick=snap;
-  if(s.snap&&$('f-snap'))$('f-snap').onchange=e=>{const f=e.target.files?.[0];if(f)loadImg(f).then(im=>{snapImg=im;cur=null;render()})};
+  $('b-back').style.visibility=i===0?'hidden':'visible';
+  labels();zf=1;pan=[0,0];status();
+  if($('b-snap'))$('b-snap').onclick=snap;
+  if($('f-snap'))$('f-snap').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)loadImg(f).then(im=>{snapImg=im;cur=null;render()})};
 }
-let tipHidden=false;
-$('tip').addEventListener('click',()=>{tipHidden=true;$('tip').classList.add('hidden')});
-function okLabel(){
+function labels(){
   const s=STEPS[i],all=s.c.length&&s.c.every((c,k)=>ck[i+'_'+k]);
   $('b-ok').textContent=i===0?'始める':(i===N-1?'おわり':'次へ');
   $('b-all').classList.toggle('hidden',!s.c.length);
-  $('b-all').textContent=all?'OKを外す':'ぜんぶOK';
+  $('b-all').textContent=all?'外す':'ぜんぶOK';
 }
-$('b-all').addEventListener('click',()=>{const s=STEPS[i],all=s.c.every((c,k)=>ck[i+'_'+k]);s.c.forEach((c,k)=>ck[i+'_'+k]=!all);[...$('items').querySelectorAll('.item')].forEach(b=>b.setAttribute('aria-pressed',!all));okLabel()});
-$('items').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const key=i+'_'+b.dataset.k;ck[key]=!ck[key];b.setAttribute('aria-pressed',ck[key]);okLabel()});
-$('b-ok').addEventListener('click',()=>{
-  const s=STEPS[i];
-  if(s.snap)clearSnap();
-  tipHidden=false;if(i<N-1){i++;cur=null;render()}else finish();
-});
-$('b-back').addEventListener('click',()=>{if(i>0){if(STEPS[i].snap)clearSnap();tipHidden=false;i--;cur=null;render()}});
-$('b-zin').addEventListener('click',()=>{zf=Math.min(zf*1.35,6)});
-$('b-zout').addEventListener('click',()=>{zf=Math.max(zf/1.35,.4)});
-$('b-hand').addEventListener('click',e=>{const l=$('s-check').classList.toggle('left');e.currentTarget.textContent=l?'右手':'左手';try{localStorage.setItem('dc-hand',l?'left':'right')}catch(x){}});
-try{if(localStorage.getItem('dc-hand')==='left'){$('s-check').classList.add('left');$('b-hand').textContent='右手'}}catch(x){}
+$('items').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const key=i+'_'+b.dataset.k;ck[key]=!ck[key];b.setAttribute('aria-pressed',ck[key]);labels()});
+$('b-all').addEventListener('click',()=>{const s=STEPS[i],all=s.c.every((c,k)=>ck[i+'_'+k]);s.c.forEach((c,k)=>ck[i+'_'+k]=!all);$('items').querySelectorAll('.item').forEach(b=>b.setAttribute('aria-pressed',!all));labels()});
+$('b-ok').addEventListener('click',()=>{if(STEPS[i].snap)clearSnap();if(i<N-1){i++;cur=null;render()}else finish()});
+$('b-back').addEventListener('click',()=>{if(i>0){if(STEPS[i].snap)clearSnap();i--;cur=null;render()}});
 
+/* hand side, chosen on the start screen */
+function setHand(left){$('s-check').classList.toggle('left',left);$('h-left').setAttribute('aria-pressed',left);$('h-right').setAttribute('aria-pressed',!left);try{localStorage.setItem('dc-hand',left?'left':'right')}catch(x){}}
+$('h-left').addEventListener('click',()=>setHand(true));$('h-right').addEventListener('click',()=>setHand(false));
+try{setHand(localStorage.getItem('dc-hand')==='left')}catch(x){}
+
+/* back of the head: 3 second timer, picture kept only in memory */
 function clearSnap(){clearInterval(cd);$('count').classList.add('hidden');if(snapImg?.src?.startsWith('blob:'))URL.revokeObjectURL(snapImg.src);snapImg=null;cur=null}
 function snap(){
   clearSnap();render();let n=3;const c=$('count');c.textContent=n;c.classList.remove('hidden');
@@ -292,10 +272,20 @@ function snap(){
 }
 function loadImg(blob){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ng;im.src=URL.createObjectURL(blob)})}
 
-/* ---------- start / end ---------- */
+/* pinch to zoom, drag to nudge */
+const pts=new Map();let g0=null;
+cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);g0=gest()});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!cur||!g0)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const g=gest();
+  if(g.n===2&&g0.n===2)zf=Math.min(6,Math.max(.5,g0.z*g.d/g0.d));
+  const k=cur.w/cv.getBoundingClientRect().width,mir=stream&&!(STEPS[i].snap&&snapImg)?1:-1;
+  pan=[g0.p[0]+(g.x-g0.x)*k*mir,g0.p[1]-(g.y-g0.y)*k]});
+const end=e=>{pts.delete(e.pointerId);g0=pts.size?gest():null};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+function gest(){const a=[...pts.values()],n=a.length,x=a.reduce((s,p)=>s+p[0],0)/n,y=a.reduce((s,p)=>s+p[1],0)/n,d=n>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):1;return{n,x,y,d,z:zf,p:[...pan]}}
+
+/* start / end */
 function startTimer(){tEnd=Date.now()+300000;clearInterval(tick);const f=()=>{const r=Math.max(0,Math.round((tEnd-Date.now())/1000));$('timer').textContent=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`};f();tick=setInterval(f,1000)}
-function begin(){i=0;ck={};cur=null;tipHidden=false;show('s-check');startTimer();render();if(!running){running=true;requestAnimationFrame(frame)}if(!fl&&flState==='loading'&&!loadStarted){loadStarted=true;loadFL()}}
-let loadStarted=false;
+function begin(){i=0;ck={};cur=null;show('s-check');startTimer();render();if(!running){running=true;requestAnimationFrame(frame)}if(!loadStarted){loadStarted=true;loadFL()}}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null}
 $('b-cam').addEventListener('click',async()=>{
   $('cam-msg').textContent='';
@@ -306,17 +296,12 @@ $('b-cam').addEventListener('click',async()=>{
     try{const cp=tr.getCapabilities?.();if(cp?.width?.max&&cp?.height?.max)await tr.applyConstraints({width:{ideal:Math.min(cp.width.max,3840)},height:{ideal:Math.min(cp.height.max,2160)}})}catch(e){}
     vid.srcObject=stream;await vid.play().catch(()=>{});
     if(photoImg){URL.revokeObjectURL(photoImg.src);photoImg=null}
-    lms=null;await setMode('VIDEO');
-    begin();
+    lms=null;await setMode('VIDEO');begin();
   }catch(e){
-    $('cam-msg').textContent=e.name==='NotFoundError'?'カメラが見つかりませんでした。「自撮り写真で始める」でも同じ流れで確認できます。':'カメラの使用が許可されていないようです。ブラウザの設定でこのサイトのカメラを許可するか、「自撮り写真で始める」を使ってください。';
+    $('cam-msg').textContent=e.name==='NotFoundError'?'カメラが見つかりませんでした。「自撮り写真で始める」でも同じ流れで確かめられます。':'カメラが許可されていないようです。ブラウザの設定でこのサイトのカメラを許可するか、「自撮り写真で始める」を使ってください。';
   }
 });
-$('f-photo').addEventListener('change',async e=>{
-  const f=e.target.files?.[0];e.target.value='';if(!f)return;
-  stopCam();if(photoImg)URL.revokeObjectURL(photoImg.src);
-  photoImg=await loadImg(f);lms=null;begin();detectImage(photoImg);
-});
+$('f-photo').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;stopCam();if(photoImg)URL.revokeObjectURL(photoImg.src);photoImg=await loadImg(f);lms=null;begin();detectImage(photoImg)});
 function finish(){
   clearSnap();stopCam();clearInterval(tick);
   const left=[];let all=0,ok=0;
@@ -328,16 +313,8 @@ function finish(){
   show('s-end');
 }
 $('b-again').addEventListener('click',()=>{if(photoImg){URL.revokeObjectURL(photoImg.src);photoImg=null}show('s-start')});
-
-/* drag to nudge the view */
-let drag=null;
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,.tip'))return;drag=[e.clientX,e.clientY,...pan];stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointermove',e=>{if(!drag||!cur)return;const r=stage.getBoundingClientRect(),k=cur.w/r.width,dx=(e.clientX-drag[0])*k,dy=(e.clientY-drag[1])*k;pan=[drag[2]+(stream&&!(STEPS[i].snap&&snapImg)?dx:-dx),drag[3]-dy]});
-const up=()=>{drag=null};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){stopCam();clearInterval(tick);show('s-start');$('cam-msg').textContent='画面を離れたのでカメラを止めました。もう一度「カメラで始める」を押してください。'}});
 addEventListener('pagehide',stopCam);
-// start loading the face model early so it is ready when the camera opens
 setTimeout(()=>{if(!loadStarted){loadStarted=true;loadFL()}},300);
 </script>
 </body>
