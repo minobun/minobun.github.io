@@ -114,7 +114,12 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .b-all{width:80px;min-height:40px;font-size:13px}
 .b-next{width:80px;height:80px;min-height:80px;font-size:17px;background:#8fcfcd!important;color:#0f1a1a!important;font-weight:600}
 .noncam #cv,.noncam .status{display:none}
-.noncam .sheet{top:max(48px,calc(env(safe-area-inset-top) + 36px));border-radius:26px 26px 0 0;align-content:start}
+.noncam .sheet{top:max(48px,calc(env(safe-area-inset-top) + 36px));border-radius:26px 26px 0 0;grid-template-rows:auto 1fr}
+.noncam .items{align-content:end;gap:8px}
+.noncam .item{min-height:56px;font-size:17px;font-weight:600;background:rgba(255,255,255,.08);border-radius:16px;padding:10px 14px}
+.noncam .item i{width:26px;height:26px;border-width:2px}
+.noncam .item[aria-pressed=true]{background:rgba(143,207,205,.14);font-weight:400}
+.noncam .item.nextup{box-shadow:inset 0 0 0 2px #8fcfcd}
 .noncam .side{justify-content:flex-end}
 /* end */
 .areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
@@ -141,7 +146,7 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
     <a class="btn" href="./checklist/">文字だけのチェックリスト</a>
       </div>
   <p class="msg" id="cam-msg" role="status"></p>
-  <p class="links"><span style="color:var(--sub)">版 12/24 02:25</span><a href="/about-games/">プライバシーとクレジット</a></p>
+  <p class="links"><span style="color:var(--sub)">版 12/24 02:30</span><a href="/about-games/">プライバシーとクレジット</a></p>
 </div></section>
 
 <section id="s-check" class="hidden">
@@ -184,7 +189,7 @@ const STEPS=[
  {t:'目元',r:'eyes',hand:'ティッシュ越しに目頭をそっと触る',c:[['目頭に目やに、ない？','eyes'],['まつ毛にゴミ、ない？','eyes'],['眉、飛び出た毛ない？','brows']]},
  {t:'鼻',r:'nose',hand:'鼻の下をなでて、毛先が触れないか',c:[['鼻毛、出てない？','nostrils'],['鼻の頭・小鼻、テカってない？','nose'],['鼻の下、汚れてない？','philtrum']]},
  {t:'口元・ヒゲ',r:'mouth',hand:'あごの下を下から上へなでて、ザラッとしないか',c:[['口の端・鼻の下、剃り残しない？','lips'],['あご下・首、剃り残しない？','chin'],['唇、荒れてない？','lips'],['歯に何か挟まってない？','lips']]},
- {t:'カメラに映らないところ',sug:1,r:null,hand:'',c:[['口のにおい（ガムやタブレットを持つ）'],['爪が伸びていない・汚れていない'],['服にシワ・シミ・毛玉がない'],['靴が汚れていない'],['香水はつけすぎていない'],['ハンカチ・ティッシュを持った']]}
+ {t:'カメラに映らないところ',sug:1,r:null,hand:'',c:[['口のにおい（ガムやタブレット）'],['爪、伸びてない・汚れてない？'],['服にシワ・シミ・毛玉ない？'],['靴、汚れてない？'],['香水、つけすぎてない？'],['ハンカチ・ティッシュ持った？']]}
 ];
 let p=0;
 const N=STEPS.length;
@@ -297,13 +302,14 @@ function render(){
   const ap=$('area-pic');if(PIC[s.r]){ap.src='./img/'+PIC[s.r]+'.svg';ap.classList.remove('hidden')}else ap.classList.add('hidden');
   const cp=curArea();
   $('st-title').textContent=s.sug?'さいごに、映らないところ':(cp?cp[0]:s.t);
-  $('st-hand').textContent=s.sug?'大丈夫なものをタップ':(s.hand?'手で：'+s.hand:(s.sub||''));
+  $('st-hand').textContent=s.sug?'大丈夫なものをタップ。終わったら「おわり」':(s.hand?'手で：'+s.hand:(s.sub||''));
   $('art').classList.add('hidden');
   let h='';
   if(s.snap&&stream)h+=`<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る（音が鳴ったら撮影）'}</button>`;
   if(!s.sug&&i>0)h+=`<div class="pdots">${s.c.map((c,k)=>{const v=ck[i+'_'+k];return `<i class="${v===true?'d':v==='ng'?'g':''} ${k===p?'n':''}">${v===true?'✓':v==='ng'?'！':''}</i>`}).join('')}<span>${p+1}/${s.c.length}</span></div>`;
   h+=s.c.map((c,k)=>{const d=!!ck[i+'_'+k],now=!s.sug&&k===p;return `<button type="button" class="item${now?' now':''}${d?'':' todo'}" data-k="${k}" aria-pressed="${d}"><i></i>${c[0]}</button>`}).join('');
   $('items').innerHTML=h;
+  if(s.sug){const nx=[...$('items').querySelectorAll('.item')].find(b=>b.getAttribute('aria-pressed')!=='true');if(nx)nx.classList.add('nextup')}
   const compact=!s.sug;$('s-check').classList.toggle('compact',compact);
   $('cue').classList.toggle('hidden',!compact||(s.snap&&!snapImg&&!!stream&&false));
   $('cue').style.top=((CUE[s.r]??.6)*100)+'%';
