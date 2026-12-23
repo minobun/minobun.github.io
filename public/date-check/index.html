@@ -78,6 +78,7 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .cue em{font-style:normal;font-size:14px;font-weight:600;color:#8fcfcd;background:rgba(0,0,0,.55);padding:2px 12px;border-radius:999px}
 .guide{display:flex!important;align-items:center;gap:10px;background:rgba(0,0,0,.5)!important;padding:6px 12px!important;border-radius:999px}
 .guide.hidden{display:none!important}
+.guide.solo{position:fixed;left:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none}
 .guide b{all:unset;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
 .guide .gl{background:#f0a07a;color:#2a140b}.guide .gr{background:#8fcfcd;color:#0f1a1a}
 .guide .track{position:relative;width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);padding:0!important}
@@ -100,7 +101,10 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .compact .items,.left.compact .items{grid-column:1/-1}
 .compact .items{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .left.compact .items{align-items:flex-end}
-.compact .snapbtn{width:auto;min-width:62%;align-self:flex-end}
+.snaprow{display:flex;gap:8px;align-self:flex-end;flex-wrap:wrap;justify-content:flex-end}
+.left .snaprow{align-self:flex-start;justify-content:flex-start}
+.snapbtn.alt{color:#fff;border-color:rgba(255,255,255,.5)}
+.compact .snapbtn{width:auto;min-width:0;align-self:auto;padding:10px 16px}
 .left.compact .snapbtn{align-self:flex-start}
 .pdots{display:flex;align-items:center;gap:8px;font-size:14px;color:rgba(255,255,255,.8);min-height:44px}
 .pdots i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55)}
@@ -161,14 +165,14 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
     <a class="btn" href="./checklist/">文字だけのチェックリスト</a>
       </div>
   <p class="msg" id="cam-msg" role="status"></p>
-  <p class="links"><span style="color:var(--sub)">版 12/24 08:45</span><a href="/about-games/">プライバシーとクレジット</a></p>
+  <p class="links"><span style="color:var(--sub)">版 12/24 08:55</span><a href="/about-games/">プライバシーとクレジット</a></p>
 </div></section>
 
 <section id="s-check" class="hidden">
   <canvas id="cv"></canvas>
   <div class="top"><button type="button" class="x" id="b-x" aria-label="やめて最初に戻る">✕</button><div class="mid"><b id="area"><img id="area-pic" alt="" class="hidden"><span id="area-t"></span></b><span class="focus" id="focus"></span><div class="dots" id="dots"></div></div><span class="timer hidden" id="timer"></span></div>
   <div class="flash" id="flash" aria-hidden="true">✓</div>
-  <div class="cue hidden" id="cue"><b id="cue-q"></b><span id="cue-h"></span><i id="cue-s"></i><em id="cue-t"></em><span class="guide hidden" id="guide" aria-label="右へスライドでOK、左へスライドで気になる"><b class="gl">！</b><span class="track"><span class="knob"></span></span><b class="gr">✓</b></span></div>
+  <div class="cue hidden" id="cue"><b id="cue-q"></b><span id="cue-h"></span><i id="cue-s"></i><em id="cue-t"></em><span class="guide hidden" id="guide" data-x="1" aria-label="右へスライドでOK、左へスライドで気になる"><b class="gl">×</b><span class="track"><span class="knob"></span></span><b class="gr">✓</b></span></div>
   <div class="swipe" id="swipe" aria-hidden="true"><span class="l">気になる</span><span class="r">大丈夫</span></div>
   <div class="status hidden" id="status"></div>
   <div class="count hidden" id="count" aria-live="assertive"></div>
@@ -209,7 +213,7 @@ const STEPS=[
 let p=0;
 const N=STEPS.length;
 const ART={hair:'hair',snap:'back',eyes:'eyes',nose:'nose',mouth:'mouth'};
-const CUE={face:.62,hair:.62,snap:.24,eyes:.64,nose:.6,mouth:.24};
+const CUE={face:.62,hair:.62,snap:.24,eyes:.64,nose:.3,mouth:.24};
 const PIC={hair:'11962',snap:'11962',eyes:'28679',nose:'28679',mouth:'28699'};
 let i=0,ck={},stream=null,lms=null,lmAt=0,fl=null,flState='loading',zf=1,pan=[0,0],cur=null,tEnd=0,tick=0,cd=0,snapImg=null,photoImg=null,running=false,loadStarted=false,mode='VIDEO';
 const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
@@ -320,23 +324,27 @@ function render(){
   $('st-hand').textContent=s.sug?'大丈夫なものをタップ。終わったら「おわり」':(s.hand?'手で：'+s.hand:(s.sub||''));
   $('art').classList.add('hidden');
   let h='';
-  if(s.snap&&stream)h+=`<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る（音が鳴ったら撮影）'}</button>`;
-  if(!s.sug&&i>0)h+=`<div class="pdots">${s.c.map((c,k)=>{const v=ck[i+'_'+k];return `<i class="${v===true?'d':v==='ng'?'g':''} ${k===p?'n':''}">${v===true?'✓':v==='ng'?'！':''}</i>`}).join('')}<span>${p+1}/${s.c.length}</span></div>`;
+  if(s.snap&&stream)h+=`<div class="snaprow">${snapImg?'<button type="button" class="snapbtn alt" id="b-live">カメラに戻る</button>':''}<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る（音が鳴ったら撮影）'}</button></div>`;
+  if(!s.sug&&i>0)h+=`<div class="pdots">${s.c.map((c,k)=>{const v=ck[i+'_'+k];return `<i class="${v===true?'d':v==='ng'?'g':''} ${k===p?'n':''}">${v===true?'✓':v==='ng'?'×':''}</i>`}).join('')}<span>${p+1}/${s.c.length}</span></div>`;
   h+=s.c.map((c,k)=>{const d=!!ck[i+'_'+k],now=!s.sug&&k===p;return `<button type="button" class="item${now?' now':''}${d?'':' todo'}" data-k="${k}" aria-pressed="${d}"><i></i>${c[0]}</button>`}).join('');
   $('items').innerHTML=h;
   if(s.sug){const nx=[...$('items').querySelectorAll('.item')].find(b=>b.getAttribute('aria-pressed')!=='true');if(nx)nx.classList.add('nextup')}
   const compact=!s.sug;$('s-check').classList.toggle('compact',compact);
   $('cue').classList.toggle('hidden',!compact);
   $('cue').style.top=((CUE[s.r]??.6)*100)+'%';
+  const low=s.r==='nose'||s.r==='mouth',g=$('guide');
+  if(low){if(g.parentElement.id==='cue')document.getElementById('s-check').appendChild(g);g.classList.add('solo');g.style.top='54%'}
+  else{if(g.parentElement.id!=='cue')$('cue').appendChild(g);g.classList.remove('solo');g.style.top=''}
   $('cue-q').textContent=i===0?'顔が真ん中に来るように持って、画面をタップ':(cp?cp[0]:'');
   $('cue-h').textContent='';
   $('cue-t').textContent='';
   $('guide').classList.toggle('hidden',!(i>0&&cp&&!s.snap&&ck[i+'_'+p]===undefined)&&!(s.snap&&snapImg&&ck[i+'_'+p]===undefined));
-  const v=ck[i+'_'+p],st=$('cue-s');st.textContent=i>0&&cp&&v!==undefined?(v===true?'✓ OKにしました':'！ 気になるにしました'):'';st.className=v===true?'ok':'ng';
+  const v=ck[i+'_'+p],st=$('cue-s');st.textContent=i>0&&cp&&v!==undefined?(v===true?'✓ OKにしました':'× 気になるにしました'):'';st.className=v===true?'ok':'ng';
   [...$('dots').children].forEach((d,a)=>{d.className=a===i?'now':(a<i||done(a)?'done':'')});
   $('b-back').style.visibility=i===0?'hidden':'visible';
   labels();status();
   if($('b-snap'))$('b-snap').onclick=snap;
+  if($('b-live'))$('b-live').onclick=()=>{clearSnap();render()};
 }
 function labels(){
   const s=STEPS[i],all=s.c.length&&s.c.every((c,k)=>ck[i+'_'+k]);
@@ -356,7 +364,7 @@ function mark(v){swiped=true;
   render();
   if(nx>=0)setTimeout(()=>goPoint(nx),450);else if(any>=0)setTimeout(()=>goPoint(any),450);else setTimeout(nextStep,650);
 }
-function flash(v){const f=$('flash');f.textContent=v===true?'✓':'！';f.classList.toggle('ng',v!==true);f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+function flash(v){const f=$('flash');f.textContent=v===true?'✓':'×';f.classList.toggle('ng',v!==true);f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 $('items').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const k=+b.dataset.k,s=STEPS[i];
   if(s.sug||k===p){const key=i+'_'+k;ck[key]=ck[key]===true?undefined:true;render();return}goPoint(k)});
 
