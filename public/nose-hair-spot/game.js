@@ -725,9 +725,8 @@ function showScore() {
 
   const url = `https://minobun.github.io/nose-hair-spot/?seed=${state.seed}`;
   const text = `まちがい探しをやったら、ちがいが全部鼻毛だった。${found}/${totalDiffs}本見つけてランク${rank}！ 同じ問題で勝負👇 #鼻毛まちがい探し`;
-  document.getElementById('btn-share').onclick = () => {
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
-  };
+  document.getElementById('btn-share').href =
+    `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
   showScreen('score');
 }
 

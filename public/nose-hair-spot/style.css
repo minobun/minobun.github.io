@@ -61,7 +61,7 @@ html, body {
 .btn:active { transform: scale(0.96); }
 .btn-primary { background: var(--primary); }
 .btn-primary:hover { background: var(--primary-dark); }
-.btn-tweet { background: #111; border: 1px solid #444; }
+.btn-tweet { background: #111; border: 1px solid #444; text-decoration: none; display: inline-block; }
 
 /* ===== タイトル ===== */
 .kicker { color: var(--text-muted); font-size: 0.85rem; letter-spacing: 2px; margin-bottom: 4px; }
@@ -150,10 +150,10 @@ html, body {
 /* 見つけた・はずれの印 */
 .mark-hit { fill: none; stroke: #ff3b30; stroke-width: 2.5; animation: markIn 0.25s ease-out; }
 .mark-miss { stroke: #fff; stroke-width: 2.5; stroke-linecap: round; animation: missOut 0.7s forwards; }
-.mark-missed { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 4 3; animation: blink 0.5s infinite alternate; }
+.mark-missed { fill: none; stroke: #ffd400; stroke-width: 3.5; animation: blink 0.4s infinite alternate; }
 @keyframes markIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes missOut { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes blink { from { opacity: 1; } to { opacity: 0.3; } }
+@keyframes blink { from { opacity: 1; } to { opacity: 0.45; } }
 
 .nosehair { transition: opacity 0.5s; }
 .nosehair.trimmed { opacity: 0; }
