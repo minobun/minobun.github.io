@@ -13,76 +13,97 @@
 <meta property="og:locale" content="ja_JP">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"デート前の身だしなみチェックリスト","inLanguage":"ja","url":"https://minobun.github.io/date-check/checklist/","about":["身だしなみチェック","デート前の準備","メンズグルーミング"],"description":"寝癖、後頭部、目やに、鼻毛、ヒゲの剃り残し、口元、持ち物を、見るところ・手で確かめる方法・直し方つきで確認するチェックリスト。スマホのインカメで順番にアップにして確かめる無料のブラウザツール「会う前の5分チェック」もあります。","isPartOf":{"@type":"WebSite","name":"みのむねっと","url":"https://minobun.github.io/"}}</script>
 <style>
-:root{color-scheme:light dark;--bg:#f3f1ed;--card:#fff;--ink:#232624;--sub:#6b6e6a;--line:#dedbd4;--ac:#1d5c5e;--acink:#fff;--soft:#e7efee}
-@media(prefers-color-scheme:dark){:root{--bg:#141615;--card:#1d201f;--ink:#ecebe6;--sub:#a3a6a0;--line:#2e3230;--ac:#7cc3c2;--acink:#0f1a1a;--soft:#1a2626}}
+:root{color-scheme:light dark;--bg:#f4f2ee;--card:#fff;--ink:#222523;--sub:#6e716c;--line:#e2dfd8;--ac:#2f6f70;--acink:#fff;--soft:#e6eeed}
+@media(prefers-color-scheme:dark){:root{--bg:#121413;--card:#1c1f1e;--ink:#ecebe6;--sub:#a3a6a0;--line:#2d3130;--ac:#8fcfcd;--acink:#0f1a1a;--soft:#1a2626}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
-main{max-width:720px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left)) 48px}
-h1{font-size:30px;line-height:1.2;margin:8px 0 12px}
-h2{font-size:21px;margin:0 0 8px;line-height:1.3}
-p{margin:0 0 12px}
-a{color:var(--ac)}
-.lead{color:var(--sub)}
-.cta{display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:999px;background:var(--ac);color:var(--acink);text-decoration:none;font-weight:600;margin:16px 0 24px}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
-nav a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--ink);font-size:14px}
-section::after{content:"";display:block;clear:both}
-.art{float:right;width:96px;height:112px;margin:0 0 8px 12px;color:var(--ink)}.art svg{width:100%;height:100%}
-.pic{float:right;width:96px;height:96px;object-fit:contain;margin:0 0 8px 12px}
-.hero{display:grid;place-items:center;margin:8px 0 0}.hero img{width:min(56%,220px);height:auto}
-section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 8px;margin:0 0 14px}
-dl{margin:0}
-dt{font-size:13px;color:var(--ac);font-weight:600;margin-top:8px}
-dd{margin:0 0 8px}
-ul{margin:0 0 8px;padding-left:1.2em}
-.note{font-size:13px;color:var(--sub);margin-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:600px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-left)) 40px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 0 10px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.bar h1{font-size:18px;margin:0;flex:1;line-height:1.3}
+.count{font-size:22px;font-weight:700;color:var(--ac);font-variant-numeric:tabular-nums}
+.meter{height:4px;background:var(--line);border-radius:2px;margin:8px 0 0;overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+.lead{color:var(--sub);font-size:14px;margin:12px 0}
+section{margin:14px 0}
+header{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+header img{width:52px;height:52px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;border:1px solid var(--line)}
+h2{font-size:19px;margin:0}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.row{width:100%;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:56px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+.row i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:15px;color:var(--acink)}
+.row[aria-pressed=true]{background:var(--soft);border-color:transparent;color:var(--sub);font-weight:400}
+.row[aria-pressed=true] i{background:var(--ac);border-color:var(--ac)}
+.row[aria-pressed=true] i::after{content:"✓"}
+.row.next{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.row:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+details{margin:6px 2px 0;font-size:14px;color:var(--sub)}
+summary{cursor:pointer;padding:6px 0;min-height:36px}
+.how dt{font-weight:600;color:var(--ac);margin-top:6px}.how dd{margin:0 0 4px}.how ul{display:block;padding-left:1.2em;list-style:disc}.how li{margin:2px 0}
+.done{display:none;text-align:center;background:var(--soft);border-radius:20px;padding:18px;margin:16px 0;font-size:17px;font-weight:600}
+.done.on{display:block}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.foot a,.foot button{flex:1 1 160px;display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-decoration:none;cursor:pointer}
+.foot a.pri{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.note{font-size:13px;color:var(--sub)}.note a{color:var(--ac)}
+@media(prefers-reduced-motion:reduce){.meter b{transition:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>デート前の身だしなみチェックリスト</h1>
-<p class="lead">人に会う前の5分で確かめたいところを、上から順に並べました。それぞれ「見るところ」「手で確かめる方法」「その場での直し方」をまとめています。駅や店の前など、会う直前でもスマホと指先だけで確かめられる方法にしています。</p>
-<div class="hero"><img src="../img/15183.svg" alt="" width="220" height="236"></div>
-<a class="cta" href="../">スマホのインカメで順番にチェックする</a>
-<nav><a href="#hair">髪・寝癖</a><a href="#back">後頭部・襟足</a><a href="#eyes">目元・目やに</a><a href="#nose">鼻・鼻毛</a><a href="#mouth">口元・ヒゲ</a><a href="#other">においと持ち物</a></nav>
-
-<section id="hair"><img class="pic" src="../img/11962.svg" alt=""><h2>髪・寝癖</h2><dl>
+<div class="bar"><h1>デート前の身だしなみチェックリスト</h1><span class="count" id="count">0/0</span></div>
+<div class="meter"><b id="meter"></b></div>
+<p class="lead">上から順に、大丈夫ならタップ。駅や店の前でも、スマホと指先だけで確かめられます。</p>
+<section id="hair"><header><img src="../img/11962.svg" alt=""><h2>髪・寝癖</h2></header><ul><li><button type="button" class="row" aria-pressed="false"><i></i><span>てっぺん・つむじ、立ってない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>横と耳の上、跳ねてない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>肩や襟にフケ・抜け毛ない？</span></button></li></ul><details><summary>確かめ方と直し方</summary><div class="how"><dl>
 <dt>見るところ</dt><dd>頭のてっぺんとつむじ、耳の上、前髪の生え際。顔を左右にゆっくり向けると横の跳ねが見つかります。肩と襟のフケや抜け毛も見ます。</dd>
 <dt>手で確かめる</dt><dd>手のひらで頭のてっぺんから後ろへなでて、手に当たって浮く毛がないか。耳の上は指先でなでて、外へ跳ねていないか。</dd>
-<dt>直し方</dt><dd>跳ねは指先で根元から逆向きに押さえて、毛先をつまんで流れを整えます。ヘアバームを少し持っておくと、外でも直せます。</dd></dl></section>
-
-<section id="back"><h2>後頭部・襟足</h2><dl>
+<dt>直し方</dt><dd>跳ねは指先で根元から逆向きに押さえて、毛先をつまんで流れを整えます。ヘアバームを少し持っておくと、外でも直せます。</dd></dl></div></details></section>
+<section id="back"><header><img src="../img/11962.svg" alt=""><h2>後頭部・襟足</h2></header><ul><li><button type="button" class="row" aria-pressed="false"><i></i><span>後頭部、寝癖や潰れない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>襟足、はねてない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>首の後ろの毛、目立たない？</span></button></li></ul><details><summary>確かめ方と直し方</summary><div class="how"><dl>
 <dt>見るところ</dt><dd>枕で潰れた跡、立った束、襟足のはね、首の後ろのうぶ毛。自分では見えないので、スマホを頭の後ろに回して撮るか、合わせ鏡で見ます。</dd>
 <dt>手で確かめる</dt><dd>後頭部を手のひら全体でなでて、へこんだところや立った束がないか。襟足は下から上へ指でなでて、長さとはねを確かめます。首の後ろを指でなでて、チクチクしないか。</dd>
-<dt>直し方</dt><dd>潰れたところは、指を根元に入れてくしゃっと持ち上げると、膨らみが戻ります。</dd></dl></section>
-
-<section id="eyes"><img class="pic" src="../img/28679.svg" alt=""><h2>目元・目やに</h2><dl>
+<dt>直し方</dt><dd>潰れたところは、指を根元に入れてくしゃっと持ち上げると、膨らみが戻ります。</dd></dl></div></details></section>
+<section id="eyes"><header><img src="../img/28679.svg" alt=""><h2>目元</h2></header><ul><li><button type="button" class="row" aria-pressed="false"><i></i><span>目頭に目やに、ない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>まつ毛にゴミ、ない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>眉、飛び出た毛ない？</span></button></li></ul><details><summary>確かめ方と直し方</summary><div class="how"><dl>
 <dt>見るところ</dt><dd>目頭と目尻の目やに、まつ毛や眉についたゴミ、眉の飛び出た毛。片目ずつ近づけて見ると見つけやすいです。</dd>
 <dt>手で確かめる</dt><dd>ティッシュ越しに、力の入りにくい薬指で目頭をそっと触り、ざらつきや固まりがないか。まつ毛の根元も軽くなでます。眉は指でなでて流れをそろえます。</dd>
-<dt>直し方</dt><dd>目やには、ティッシュの角で目頭から外へそっと拭くと取れます。こすらないのがコツです。</dd></dl></section>
-
-<section id="nose"><h2>鼻・鼻毛</h2><dl>
+<dt>直し方</dt><dd>目やには、ティッシュの角で目頭から外へそっと拭くと取れます。こすらないのがコツです。</dd></dl></div></details></section>
+<section id="nose"><header><img src="../img/28679.svg" alt=""><h2>鼻</h2></header><ul><li><button type="button" class="row" aria-pressed="false"><i></i><span>鼻毛、出てない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>鼻の頭・小鼻、テカってない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>鼻の下、汚れてない？</span></button></li></ul><details><summary>確かめ方と直し方</summary><div class="how"><dl>
 <dt>見るところ</dt><dd>少しあごを上げて、鼻の穴の入り口から毛が出ていないか。左右とも見ます。鼻の頭や小鼻のテカリ、鼻の下の汚れも見ます。</dd>
 <dt>手で確かめる</dt><dd>鼻の下を指でなでて、毛先が触れないか。鼻の頭を指先で軽く触って、ベタつかないか。</dd>
-<dt>直し方</dt><dd>鼻毛は抜かずに、先の丸い鼻毛用ハサミかトリマーで、出ている分だけ切るのが安全です。テカリはあぶらとり紙で押さえます。</dd></dl></section>
-
-<section id="mouth"><img class="pic" src="../img/28699.svg" alt=""><h2>口元・ヒゲの剃り残し</h2><dl>
+<dt>直し方</dt><dd>鼻毛は抜かずに、先の丸い鼻毛用ハサミかトリマーで、出ている分だけ切るのが安全です。テカリはあぶらとり紙で押さえます。</dd></dl></div></details></section>
+<section id="mouth"><header><img src="../img/28699.svg" alt=""><h2>口元・ヒゲ</h2></header><ul><li><button type="button" class="row" aria-pressed="false"><i></i><span>口の端・鼻の下、剃り残しない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>あご下・首、剃り残しない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>唇、荒れてない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>歯に何か挟まってない？</span></button></li></ul><details><summary>確かめ方と直し方</summary><div class="how"><dl>
 <dt>見るところ</dt><dd>口の端、鼻の下、あご、あごの下から首。あごを上げると剃り残しが見つかりやすいです。もみあげの長さが左右でそろっているか、唇が荒れていないかも見ます。</dd>
 <dt>手で確かめる</dt><dd>指の腹で、あご・あごの下・首・口の端を、毛の流れと逆向きになでます。ザラッとしたところが剃り残しです。歯の間は舌でなぞって、挟まっているものがないか。</dd>
-<dt>直し方</dt><dd>剃り残しは外では直しにくいので、出かける前にあごの下まで剃っておきます。気になる1本は、携帯用の小さなハサミかトリマーで。唇が乾いていれば、リップクリームを薄く塗ります。</dd></dl></section>
-
-<section id="other"><img class="pic" src="../img/11938.svg" alt=""><h2>においと持ち物</h2>
-<ul>
+<dt>直し方</dt><dd>剃り残しは外では直しにくいので、出かける前にあごの下まで剃っておきます。気になる1本は、携帯用の小さなハサミかトリマーで。唇が乾いていれば、リップクリームを薄く塗ります。</dd></dl></div></details></section>
+<section id="other"><header><img src="../img/11938.svg" alt=""><h2>においと持ち物</h2></header><ul><li><button type="button" class="row" aria-pressed="false"><i></i><span>口のにおい（ガムやタブレット）</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>爪、伸びてない・汚れてない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>服にシワ・シミ・毛玉ない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>靴、汚れてない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>香水、つけすぎてない？</span></button></li><li><button type="button" class="row" aria-pressed="false"><i></i><span>ハンカチ・ティッシュ持った？</span></button></li></ul><details><summary>確かめ方と直し方</summary><div class="how"><ul>
 <li><b>口のにおい：</b>自分では気づきにくいので、出る前に歯みがきかマウスウォッシュをして、ガムやタブレットを持っておきます。</li>
 <li><b>爪：</b>指の腹側から見て、白い部分がはみ出ていないか、爪の間に汚れがないか。</li>
 <li><b>服：</b>肩と背中を手で払ってホコリや毛を落とす。シワとシミは襟と袖口を見る。毛玉は手でなでると分かります。</li>
 <li><b>靴：</b>つま先とかかとの汚れを見る。</li>
 <li><b>香水：</b>手首か首の後ろに1回で十分です。</li>
 <li><b>ハンカチ・ティッシュ：</b>ポケットを触って持っているか確かめる。</li>
-</ul></section>
-
-<a class="cta" href="../">インカメで順番にチェックする</a>
-<p class="note">このページは文字だけのページで、情報を集めることはありません。インカメを使うチェックも、映像と写真は端末の中で映すだけで、保存も送信もしません。<a href="/about-games/">プライバシーとクレジット</a></p>
+</ul></div></details></section>
+<p class="done" id="done">ぜんぶOK。楽しんできてください。</p>
+<div class="foot"><a class="pri" href="../">インカメで確かめる</a><button type="button" id="reset">チェックを外す</button></div>
+<p class="note">このページは情報を集めません。イラスト：<a href="https://soco-st.com/">ソコスト</a>。<a href="/about-games/">プライバシーとクレジット</a></p>
 </main>
+<script>
+{
+const rows=[...document.querySelectorAll('.row')];
+function upd(){
+  const n=rows.filter(r=>r.getAttribute('aria-pressed')==='true').length;
+  document.getElementById('count').textContent=n+'/'+rows.length;
+  document.getElementById('meter').style.width=(rows.length?n/rows.length*100:0)+'%';
+  rows.forEach(r=>r.classList.remove('next'));
+  const nx=rows.find(r=>r.getAttribute('aria-pressed')!=='true');
+  if(nx)nx.classList.add('next');
+  document.getElementById('done').classList.toggle('on',!nx);
+}
+rows.forEach(r=>r.addEventListener('click',()=>{
+  const on=r.getAttribute('aria-pressed')!=='true';r.setAttribute('aria-pressed',on);upd();
+  if(on){const nx=rows.find(x=>x.getAttribute('aria-pressed')!=='true');if(nx){const b=nx.getBoundingClientRect();if(b.bottom>innerHeight-20||b.top<70)nx.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
+}));
+document.getElementById('reset').addEventListener('click',()=>{rows.forEach(r=>r.setAttribute('aria-pressed','false'));upd();scrollTo({top:0})});
+upd();
+}
+</script>
 </body>
 </html>
