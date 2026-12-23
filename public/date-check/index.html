@@ -61,11 +61,12 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 .dots i.done{background:#8fcfcd}
 .dots i.now{background:#fff;width:20px;border-radius:4px}
 .timer{font-variant-numeric:tabular-nums;opacity:.85}
-.status{position:absolute;left:50%;top:max(78px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);font-size:14px;background:rgba(0,0,0,.6);padding:3px 12px;border-radius:999px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#inset{position:absolute;left:50%;transform:translateX(-50%);top:max(104px,calc(env(safe-area-inset-top) + 92px));width:min(68vw,340px);aspect-ratio:4/3;border-radius:20px;box-shadow:0 0 0 2px #8fcfcd,0 8px 24px rgba(0,0,0,.5);pointer-events:none;background:#000}
+.status{position:absolute;left:50%;top:max(78px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);font-size:14px;z-index:2;background:rgba(0,0,0,.6);padding:3px 12px;border-radius:999px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:300;background:rgba(0,0,0,.35)}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:rgba(18,20,19,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:26px 26px 0 0;padding:16px 16px max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:10px 12px}
 .left .sheet{grid-template-columns:80px minmax(0,1fr)}
-.info{grid-column:1;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:start}
+.info{grid-column:1;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
 .left .info,.left .items{grid-column:2}
 .art{width:52px;height:60px;color:rgba(255,255,255,.8);--card:#1c1f1e;--ac:#8fcfcd}
 .art svg{width:100%;height:100%}
@@ -114,6 +115,7 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
 
 <section id="s-check" class="hidden">
   <canvas id="cv"></canvas>
+  <canvas id="inset" class="hidden"></canvas>
   <div class="top"><button type="button" class="x" id="b-x" aria-label="やめて最初に戻る">✕</button><div class="mid"><b class="serif" id="area"></b><div class="dots" id="dots"></div></div><span class="timer" id="timer">5:00</span></div>
   <div class="flash" id="flash" aria-hidden="true">OK</div>
   <div class="status hidden" id="status"></div>
@@ -123,7 +125,6 @@ h1{font-size:34px;line-height:1.2;margin:0 0 12px}
     <div class="items" id="items"></div>
     <div class="side">
       <button type="button" class="b-back" id="b-back" aria-label="戻る">戻る</button>
-      <button type="button" class="b-all" id="b-all">ぜんぶOK</button>
       <button type="button" class="b-next" id="b-ok">次へ</button>
     </div>
   </div>
@@ -189,10 +190,10 @@ const IDX={
  chin:[152,148,377,172,397,17,175,199]
 };
 function bbox(pts,W,H){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of pts){const x=q.x*W,y=q.y*H;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return{x0,y0,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
-function viewH(){const sh=document.querySelector('.sheet').getBoundingClientRect().height,h=cv.getBoundingClientRect().height;return Math.max(.35,(h-sh)/h)}
+function band(){const r=cv.getBoundingClientRect(),sh=document.querySelector('.sheet').getBoundingClientRect(),ins=$('inset');let t0=0;if(!ins.classList.contains('hidden')){const ir=ins.getBoundingClientRect();t0=(ir.bottom-r.top)/r.height}let t1=(sh.top-r.top)/r.height;if(t1-t0<.3){t0=0;t1=Math.max(t1,.35)}return[t0,t1]}
 const K={eyes:[1.3,2.6,0],brows:[1.25,2.2,0],nostrils:[2.4,2.6,.1],nose:[1.7,1.3,0],philtrum:[1.7,2,0],lips:[1.6,2.6,0],chin:[1.5,3,.6]};
-function region(r,W,H){
-  const A=cv.width/cv.height;let cx=W/2,cy=H/2,w=W,h=H;
+function region(r,W,H,A,b,z,pn){
+  let cx=W/2,cy=H/2,w=W,h=H;
   if(r!=='snap'&&lms){
     const f=bbox(lms,W,H);
     if(r==='face'){cx=f.cx;cy=f.cy;w=f.w*1.5;h=f.h*1.45}
@@ -201,13 +202,15 @@ function region(r,W,H){
     else if(r==='shoulders'){cx=f.cx;cy=f.y1+f.h*.45;w=f.w*3;h=f.h*1.2}
     else if(K[r]){const b=bbox(IDX[r].map(k=>lms[k]),W,H),k=K[r];cx=b.cx;cy=b.cy+b.h*k[2];w=b.w*k[0];h=b.h*k[1]}
   }
-  const v=viewH();
+  const v=b[1]-b[0],mid=(b[0]+b[1])/2;
   if(w/(h/v)<A)w=(h/v)*A;h=w/A;
-  w/=zf;h/=zf;
-  return{cx:cx+pan[0],cy:cy+pan[1]+h*(.5-.38*v),w,h};
+  w/=z;h/=z;
+  return{cx:cx+pn[0],cy:cy+pn[1]+h*(.5-mid),w,h};
 }
 function fit(){const d=Math.min(devicePixelRatio||1,3),r=cv.getBoundingClientRect(),W=Math.round(r.width*d),H=Math.round(r.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}}
 let lastSt=0;
+let icur=null;
+const ic=$('inset'),ictx=ic.getContext('2d');
 function frame(now){
   if(!running)return;requestAnimationFrame(frame);
   if($('s-check').classList.contains('hidden'))return;
@@ -217,16 +220,24 @@ function frame(now){
   if(s.snap&&snapImg)S=snapImg;else if(stream){S=vid;live=true}else if(!s.snap)S=photoImg;
   ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);
   if(now-lastSt>400){lastSt=now;status()}
+  const showInset=!!S&&!s.snap&&s.c.length>0&&!!lms;
+  ic.classList.toggle('hidden',!showInset);
   if(!S)return;
-  const W=S.videoWidth||S.naturalWidth,H=S.videoHeight||S.naturalHeight;if(!W||!H)return;
+  const W=S.videoWidth||S.naturalWidth||S.width,H=S.videoHeight||S.naturalHeight||S.height;if(!W||!H)return;
   if(live)detectVideo(now);
-  const t=region(s.snap?'snap':(s.c.length?s.c[p][1]:'face'),W,H);
-  if(!cur||cur.W!==W)cur={...t,W};else for(const p of['cx','cy','w','h'])cur[p]+=(t[p]-cur[p])*.22;
-  ctx.save();ctx.imageSmoothingQuality='high';
-  if(live){ctx.translate(cv.width,0);ctx.scale(-1,1)}
-  ctx.drawImage(S,cur.cx-cur.w/2,cur.cy-cur.h/2,cur.w,cur.h,0,0,cv.width,cv.height);
-  ctx.restore();
+  // main view: the whole face, between the zoom window and the panel
+  const t=region(s.snap?'snap':'face',W,H,cv.width/cv.height,band(),1,[0,0]);
+  if(!cur||cur.W!==W)cur={...t,W};else for(const k of['cx','cy','w','h'])cur[k]+=(t[k]-cur[k])*.22;
+  draw(ctx,cv,S,cur,live);
+  // zoom window: the spot being checked
+  if(showInset){
+    const d=Math.min(devicePixelRatio||1,3),r=ic.getBoundingClientRect(),iw=Math.round(r.width*d),ih=Math.round(r.height*d);if(ic.width!==iw||ic.height!==ih){ic.width=iw;ic.height=ih}
+    const u=region(s.c[p][1],W,H,iw/ih,[0,1],zf,pan);
+    if(!icur||icur.W!==W)icur={...u,W};else for(const k of['cx','cy','w','h'])icur[k]+=(u[k]-icur[k])*.25;
+    draw(ictx,ic,S,icur,live);
+  }
 }
+function draw(c,el,S,q,live){c.save();c.imageSmoothingQuality='high';if(live){c.translate(el.width,0);c.scale(-1,1)}c.drawImage(S,q.cx-q.w/2,q.cy-q.h/2,q.w,q.h,0,0,el.width,el.height);c.restore()}
 function status(){
   const s=STEPS[i],el=$('status');let t='';
   if(s.snap&&snapImg)t='この画面に一時的に出しているだけ。保存も送信もしません';
@@ -235,7 +246,7 @@ function status(){
   else if(flState==='loading')t='準備中…';
   else if(flState==='off')t='真ん中をアップにしています';
   else if(!lms||(stream&&performance.now()-lmAt>1500))t='顔を探しています（見つかるまで全体を映します）';
-  else if(i>0&&!STEPS[i].sug)t='見ている画面をタップするとOK';
+  else if(i>0&&!STEPS[i].sug)t='大丈夫なら、画面をタップでOK';
   el.textContent=t;el.classList.toggle('hidden',!t);
 }
 function curArea(){const s=STEPS[i];return s.c.length?s.c[p]:null}
@@ -246,10 +257,9 @@ function render(){
   const cp=curArea();
   $('st-title').textContent=s.sug?'さいごに、映らないところ':(cp?cp[0]:s.t);
   $('st-hand').textContent=s.sug?'大丈夫なものをタップ':(s.hand?'手で：'+s.hand:(s.sub||''));
-  $('art').innerHTML=window.faceArt?.(ART[s.r]||'')||'';
-  $('art').classList.toggle('hidden',!ART[s.r]);
+  $('art').classList.add('hidden');
   let h='';
-  if(s.snap&&stream)h+=`<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る'}</button>`;
+  if(s.snap&&stream)h+=`<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る（音が鳴ったら撮影）'}</button>`;
   h+=s.c.map((c,k)=>{const d=!!ck[i+'_'+k],now=!s.sug&&k===p;return `<button type="button" class="item${now?' now':''}${d?'':' todo'}" data-k="${k}" aria-pressed="${d}"><i></i>${c[0]}</button>`}).join('');
   $('items').innerHTML=h;
   [...$('dots').children].forEach((d,a)=>{d.className=a===i?'now':(a<i||done(a)?'done':'')});
@@ -260,10 +270,8 @@ function render(){
 function labels(){
   const s=STEPS[i],all=s.c.length&&s.c.every((c,k)=>ck[i+'_'+k]);
   $('b-ok').textContent=i===0?'始める':(i===N-1?'おわり':'次へ');
-  $('b-all').classList.toggle('hidden',!s.c.length);
-  $('b-all').textContent=all?'外す':'ぜんぶOK';
 }
-function goPoint(k){p=k;zf=1;pan=[0,0];render()}
+function goPoint(k){p=k;zf=1;pan=[0,0];icur=null;render()}
 function nextStep(){if(STEPS[i].snap)clearSnap();if(i<N-1){i++;p=0;zf=1;pan=[0,0];cur=null;render()}else finish()}
 function okCurrent(){
   const s=STEPS[i];
@@ -277,7 +285,7 @@ function okCurrent(){
 function flash(){const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 $('items').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const k=+b.dataset.k,s=STEPS[i];
   if(s.sug||k===p){const key=i+'_'+k;ck[key]=!ck[key];render();return}goPoint(k)});
-$('b-all').addEventListener('click',()=>{const s=STEPS[i],all=s.c.every((c,k)=>ck[i+'_'+k]);s.c.forEach((c,k)=>ck[i+'_'+k]=!all);render()});
+
 $('b-ok').addEventListener('click',()=>{const s=STEPS[i];if(!s.sug&&s.c.length&&p<s.c.length-1){goPoint(p+1);return}nextStep()});
 $('b-back').addEventListener('click',()=>{const s=STEPS[i];if(!s.sug&&p>0){goPoint(p-1);return}if(i>0){if(s.snap)clearSnap();i--;const ps=STEPS[i];p=ps.sug?0:Math.max(0,ps.c.length-1);zf=1;pan=[0,0];cur=null;render()}});
 
@@ -287,15 +295,20 @@ $('h-left').addEventListener('click',()=>setHand(true));$('h-right').addEventLis
 try{setHand(localStorage.getItem('dc-hand')==='left')}catch(x){}
 
 /* back of the head: 3 second timer, picture kept only in memory */
-function clearSnap(){clearInterval(cd);$('count').classList.add('hidden');if(snapImg?.src?.startsWith('blob:'))URL.revokeObjectURL(snapImg.src);snapImg=null;cur=null}
+function clearSnap(){cancelAnimationFrame(cd);$('count').classList.add('hidden');if(snapImg){snapImg.width=0;snapImg.height=0}snapImg=null;cur=null}
+let ac=null;
+function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function snap(){
-  clearSnap();render();let n=3;const c=$('count');c.textContent=n;c.classList.remove('hidden');
-  cd=setInterval(()=>{n--;if(n>0){c.textContent=n;return}
-    clearInterval(cd);c.classList.add('hidden');
-    const t=document.createElement('canvas');t.width=vid.videoWidth;t.height=vid.videoHeight;t.getContext('2d').drawImage(vid,0,0);
-    try{navigator.vibrate?.(200)}catch(e){}
-    t.toBlob(b=>{if(b)loadImg(b).then(im=>{snapImg=im;cur=null;render()})},'image/jpeg',.92);
-  },1000);
+  clearSnap();render();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch(e){}
+  const c=$('count'),t0=performance.now();let last=4;c.classList.remove('hidden');
+  const step=()=>{const el=(performance.now()-t0)/1000,n=3-Math.floor(el);
+    if(el>=3){c.classList.add('hidden');
+      const t=document.createElement('canvas');t.width=vid.videoWidth;t.height=vid.videoHeight;t.getContext('2d').drawImage(vid,0,0);
+      beep(1320,.25);try{navigator.vibrate?.(200)}catch(e){}
+      snapImg=t;cur=null;render();return}
+    if(n!==last){last=n;c.textContent=n;beep(880,.08);try{navigator.vibrate?.(40)}catch(e){}}
+    cd=requestAnimationFrame(step)};
+  cd=requestAnimationFrame(step);
 }
 function loadImg(blob){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ng;im.src=URL.createObjectURL(blob)})}
 
