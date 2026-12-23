@@ -74,7 +74,16 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .cue b{font-size:24px;line-height:1.35;font-weight:700;background:rgba(0,0,0,.66);padding:8px 16px;border-radius:16px}
 .cue span{font-size:15px;font-weight:600;background:rgba(0,0,0,.55);padding:3px 12px;border-radius:999px}
 .cue em{font-style:normal;font-size:14px;font-weight:600;color:#8fcfcd;background:rgba(0,0,0,.55);padding:2px 12px;border-radius:999px}
-.cue em:empty,.cue span:empty{display:none}
+.cue em:empty,.cue span:empty,.cue i:empty{display:none}
+.cue i{font-style:normal;font-size:15px;font-weight:700;padding:3px 14px;border-radius:999px}
+.cue i.ok{background:#8fcfcd;color:#0f1a1a}.cue i.ng{background:#f0a07a;color:#2a140b}
+.pdots i{display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;width:18px!important;height:18px!important}
+.pdots i.g{background:#f0a07a;border-color:#f0a07a;color:#2a140b}.pdots i.d{color:#0f1a1a}
+.flash.ng{background:rgba(240,160,122,.95)}
+.swipe{position:absolute;left:0;right:0;top:46%;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none;opacity:0;transition:opacity .15s}
+.swipe.show{opacity:1}
+.swipe span{font-size:15px;font-weight:700;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.6)}
+.swipe .r{color:#8fcfcd;opacity:calc(.35 + var(--dx,0)*.65)}.swipe .l{color:#f0a07a;opacity:calc(.35 - var(--dx,0)*.65)}
 .compact .info,.compact .item{display:none}
 .pdots{display:flex;align-items:center;gap:8px;font-size:14px;color:rgba(255,255,255,.8);min-height:44px}
 .pdots i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55)}
@@ -111,6 +120,7 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .areas em{display:block;font-style:normal;font-size:18px;color:var(--sub)}
 .areas .ok2 em{color:var(--ac)}
 .leftlist{font-size:14px;color:var(--sub);margin:0 0 14px;padding-left:1.2em}
+.leftlist .h{list-style:none;margin:8px 0 2px -1.2em;font-weight:700;color:var(--ink)}
 @media(max-height:660px){.item{min-height:40px;padding:6px;font-size:14px}.b-next{width:70px;height:70px;min-height:70px}.sheet{grid-template-columns:minmax(0,1fr) 70px}.left .sheet{grid-template-columns:70px minmax(0,1fr)}.art{display:none}.info{grid-template-columns:1fr}h1{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -136,7 +146,8 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
   <canvas id="cv"></canvas>
   <div class="top"><button type="button" class="x" id="b-x" aria-label="やめて最初に戻る">✕</button><div class="mid"><b id="area"></b><span class="focus" id="focus"></span><div class="dots" id="dots"></div></div><span class="timer" id="timer">5:00</span></div>
   <div class="flash" id="flash" aria-hidden="true">✓</div>
-  <div class="cue hidden" id="cue"><b id="cue-q"></b><span id="cue-h"></span><em id="cue-t"></em></div>
+  <div class="cue hidden" id="cue"><b id="cue-q"></b><span id="cue-h"></span><i id="cue-s"></i><em id="cue-t"></em></div>
+  <div class="swipe" id="swipe" aria-hidden="true"><span class="l">気になる</span><span class="r">大丈夫</span></div>
   <div class="status hidden" id="status"></div>
   <div class="count hidden" id="count" aria-live="assertive"></div>
   <div class="sheet">
@@ -181,7 +192,7 @@ let i=0,ck={},stream=null,lms=null,lmAt=0,fl=null,flState='loading',zf=1,pan=[0,
 const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 $('dots').innerHTML=STEPS.map(()=>'<i></i>').join('');
 const show=id=>['s-start','s-check','s-end'].forEach(s=>$(s).classList.toggle('hidden',s!==id));
-const done=a=>STEPS[a].c.length>0&&STEPS[a].c.every((c,k)=>ck[a+'_'+k]);
+const done=a=>STEPS[a].c.length>0&&STEPS[a].c.every((c,k)=>ck[a+'_'+k]===true);
 
 /* face landmarks: program and model are served from this site and run on the device */
 async function loadFL(){
@@ -286,14 +297,15 @@ function render(){
   $('art').classList.add('hidden');
   let h='';
   if(s.snap&&stream)h+=`<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る（音が鳴ったら撮影）'}</button>`;
-  if(!s.sug&&i>0)h+=`<div class="pdots">${PIC[s.r]?`<img class="pic" src="./img/${PIC[s.r]}.svg" alt="">`:''}${s.c.map((c,k)=>`<i class="${ck[i+'_'+k]?'d':''} ${k===p?'n':''}"></i>`).join('')}<span>${p+1}/${s.c.length}</span></div>`;
+  if(!s.sug&&i>0)h+=`<div class="pdots">${PIC[s.r]?`<img class="pic" src="./img/${PIC[s.r]}.svg" alt="">`:''}${s.c.map((c,k)=>{const v=ck[i+'_'+k];return `<i class="${v===true?'d':v==='ng'?'g':''} ${k===p?'n':''}">${v===true?'✓':v==='ng'?'！':''}</i>`}).join('')}<span>${p+1}/${s.c.length}</span></div>`;
   h+=s.c.map((c,k)=>{const d=!!ck[i+'_'+k],now=!s.sug&&k===p;return `<button type="button" class="item${now?' now':''}${d?'':' todo'}" data-k="${k}" aria-pressed="${d}"><i></i>${c[0]}</button>`}).join('');
   $('items').innerHTML=h;
   const compact=!s.sug;$('s-check').classList.toggle('compact',compact);
   $('cue').classList.toggle('hidden',!compact||(s.snap&&!snapImg&&!!stream&&false));
   $('cue-q').textContent=i===0?'顔が真ん中に来るように持って、画面をタップ':(cp?cp[0]:'');
   $('cue-h').textContent=s.hand?'手で：'+s.hand:'';
-  $('cue-t').textContent=i>0&&cp?'大丈夫なら、画面をタップでOK':'';
+  $('cue-t').textContent=i>0&&cp?'大丈夫なら右へ、気になるなら左へスライド':'';
+  const v=ck[i+'_'+p],st=$('cue-s');st.textContent=i>0&&cp&&v!==undefined?(v===true?'✓ OKにしました':'！ 気になるにしました'):'';st.className=v===true?'ok':'ng';
   [...$('dots').children].forEach((d,a)=>{d.className=a===i?'now':(a<i||done(a)?'done':'')});
   $('b-back').style.visibility=i===0?'hidden':'visible';
   labels();status();
@@ -305,18 +317,20 @@ function labels(){
 }
 function goPoint(k){p=k;zf=1;pan=[0,0];render()}
 function nextStep(){if(STEPS[i].snap)clearSnap();if(i<N-1){i++;p=0;zf=1;pan=[0,0];cur=null;render()}else finish()}
-function okCurrent(){
+// swipe right = OK, swipe left = needs a fix. Both are remembered and shown.
+function mark(v){
   const s=STEPS[i];
   if(i===0){nextStep();return}
   if(!s.c.length||s.sug)return;
-  ck[i+'_'+p]=true;flash();
-  const nx=s.c.findIndex((c,k)=>k>p&&!ck[i+'_'+k]),any=s.c.findIndex((c,k)=>!ck[i+'_'+k]);
+  ck[i+'_'+p]=v;flash(v);
+  const unset=k=>ck[i+'_'+k]===undefined;
+  const nx=s.c.findIndex((c,k)=>k>p&&unset(k)),any=s.c.findIndex((c,k)=>unset(k));
   render();
-  if(nx>=0)setTimeout(()=>goPoint(nx),260);else if(any>=0)setTimeout(()=>goPoint(any),260);else setTimeout(nextStep,420);
+  if(nx>=0)setTimeout(()=>goPoint(nx),450);else if(any>=0)setTimeout(()=>goPoint(any),450);else setTimeout(nextStep,650);
 }
-function flash(){const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+function flash(v){const f=$('flash');f.textContent=v===true?'✓':'！';f.classList.toggle('ng',v!==true);f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 $('items').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const k=+b.dataset.k,s=STEPS[i];
-  if(s.sug||k===p){const key=i+'_'+k;ck[key]=!ck[key];render();return}goPoint(k)});
+  if(s.sug||k===p){const key=i+'_'+k;ck[key]=ck[key]===true?undefined:true;render();return}goPoint(k)});
 
 $('b-ok').addEventListener('click',()=>{const s=STEPS[i];if(!s.sug&&s.c.length&&p<s.c.length-1){goPoint(p+1);return}nextStep()});
 $('b-back').addEventListener('click',()=>{const s=STEPS[i];if(!s.sug&&p>0){goPoint(p-1);return}if(i>0){if(s.snap)clearSnap();i--;const ps=STEPS[i];p=ps.sug?0:Math.max(0,ps.c.length-1);zf=1;pan=[0,0];cur=null;render()}});
@@ -346,13 +360,16 @@ function loadImg(blob){return new Promise((ok,ng)=>{const im=new Image();im.onlo
 
 /* pinch to zoom, drag to nudge */
 const pts=new Map();let g0=null;
-let tap=null;
-cv.addEventListener('pointerdown',e=>{tap=pts.size===0?[e.clientX,e.clientY,Date.now()]:null;pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);g0=gest()});
-cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!cur||!g0)return;if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<12)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const g=gest();
+let sw=null;
+cv.addEventListener('pointerdown',e=>{sw=pts.size===0?[e.clientX,e.clientY,Date.now()]:null;pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);g0=gest();if(pts.size>1)sw=null});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!g0)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const g=gest();
   if(g.n===2&&g0.n===2)zf=Math.min(6,Math.max(.5,g0.z*g.d/g0.d));
-  const k=cur.w/cv.getBoundingClientRect().width,mir=stream&&!(STEPS[i].snap&&snapImg)?1:-1;
-  pan=[g0.p[0]+(g.x-g0.x)*k*mir,g0.p[1]-(g.y-g0.y)*k]});
-const end=e=>{if(tap&&e.type==='pointerup'&&pts.size===1&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<12&&Date.now()-tap[2]<500){if(g0)pan=g0.p;okCurrent()}tap=null;pts.delete(e.pointerId);g0=pts.size?gest():null};
+  else if(sw&&g.n===1){const dx=e.clientX-sw[0];$('swipe').style.setProperty('--dx',Math.max(-1,Math.min(1,dx/120)).toFixed(2));$('swipe').classList.toggle('show',Math.abs(dx)>16)}});
+const end=e=>{
+  if(sw&&e.type==='pointerup'&&pts.size===1){const dx=e.clientX-sw[0],dy=e.clientY-sw[1];
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)mark(dx>0?true:'ng');
+    else if(i===0&&Math.hypot(dx,dy)<12)nextStep()}
+  $('swipe').classList.remove('show');sw=null;pts.delete(e.pointerId);g0=pts.size?gest():null};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 function gest(){const a=[...pts.values()],n=a.length,x=a.reduce((s,p)=>s+p[0],0)/n,y=a.reduce((s,p)=>s+p[1],0)/n,d=n>1?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):1;return{n,x,y,d,z:zf,p:[...pan]}}
 
@@ -377,12 +394,12 @@ $('b-cam').addEventListener('click',async()=>{
 
 function finish(){
   clearSnap();stopCam();clearInterval(tick);
-  const left=[];let all=0,ok=0;
-  STEPS.forEach((s,a)=>s.c.forEach((c,k)=>{all++;if(ck[a+'_'+k])ok++;else left.push(`${s.t}：${c[0].replace('？','')}`)}));
+  const ng=[],yet=[];let all=0,ok=0;
+  STEPS.forEach((s,a)=>s.c.forEach((c,k)=>{all++;const v=ck[a+'_'+k],t=`${s.t}：${c[0].replace('？','')}`;if(v===true)ok++;else if(v==='ng')ng.push(t);else yet.push(t)}));
   $('end-sum').textContent=`${all}項目のうち ${ok}項目 OK`;
-  $('end-title').textContent=left.length?'あと少しです':'準備できました';
+  $('end-title').textContent=ng.length||yet.length?'あと少しです':'準備できました';
   $('end-areas').innerHTML=STEPS.map((s,a)=>s.c.length?`<div class="${done(a)?'ok2':''}"><em>${done(a)?'OK':'あと少し'}</em>${s.sug?'持ち物ほか':s.t}</div>`:'').join('');
-  $('end-left').innerHTML=left.map(t=>`<li>${t}</li>`).join('');
+  $('end-left').innerHTML=(ng.length?`<li class="h">気になったところ</li>`+ng.map(t=>`<li>${t}</li>`).join(''):'')+(yet.length?`<li class="h">まだ見ていないところ</li>`+yet.map(t=>`<li>${t}</li>`).join(''):'');
   show('s-end');
 }
 $('b-again').addEventListener('click',()=>{if(photoImg){URL.revokeObjectURL(photoImg.src);photoImg=null}show('s-start')});
