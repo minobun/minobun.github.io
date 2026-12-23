@@ -76,6 +76,14 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .cue b{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:min(22px,5.4vw);line-height:1.35;font-weight:700;background:rgba(0,0,0,.66);padding:8px 16px;border-radius:16px}
 .cue span{font-size:15px;font-weight:600;background:rgba(0,0,0,.55);padding:3px 12px;border-radius:999px}
 .cue em{font-style:normal;font-size:14px;font-weight:600;color:#8fcfcd;background:rgba(0,0,0,.55);padding:2px 12px;border-radius:999px}
+.guide{display:flex!important;align-items:center;gap:10px;background:rgba(0,0,0,.5)!important;padding:6px 12px!important;border-radius:999px}
+.guide.hidden{display:none!important}
+.guide b{all:unset;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
+.guide .gl{background:#f0a07a;color:#2a140b}.guide .gr{background:#8fcfcd;color:#0f1a1a}
+.guide .track{position:relative;width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);padding:0!important}
+.guide .knob{display:block!important;position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);padding:0!important;animation:knob 1.8s ease-in-out infinite}
+@keyframes knob{0%,15%{transform:translateX(0)}50%,65%{transform:translateX(48px);opacity:1}80%{opacity:0;transform:translateX(48px)}81%{transform:translateX(0);opacity:0}100%{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.guide .knob{animation:none;transform:translateX(48px)}}
 .cue em:empty,.cue span:empty,.cue i:empty{display:none}
 .cue i{font-style:normal;font-size:15px;font-weight:700;padding:3px 14px;border-radius:999px}
 .cue i.ok{background:#8fcfcd;color:#0f1a1a}.cue i.ng{background:#f0a07a;color:#2a140b}
@@ -87,6 +95,13 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .swipe span{font-size:15px;font-weight:700;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.6)}
 .swipe .r{color:#8fcfcd;opacity:calc(.35 + var(--dx,0)*.65)}.swipe .l{color:#f0a07a;opacity:calc(.35 - var(--dx,0)*.65)}
 .compact .info,.compact .item{display:none}
+.compact .sheet{grid-template-columns:minmax(0,1fr)!important}
+.compact .side{display:none}
+.compact .items,.left.compact .items{grid-column:1/-1}
+.compact .items{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.left.compact .items{align-items:flex-end}
+.compact .snapbtn{width:auto;min-width:62%;align-self:flex-end}
+.left.compact .snapbtn{align-self:flex-start}
 .pdots{display:flex;align-items:center;gap:8px;font-size:14px;color:rgba(255,255,255,.8);min-height:44px}
 .pdots i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55)}
 .pdots i.d{background:#8fcfcd;border-color:#8fcfcd}
@@ -146,14 +161,14 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
     <a class="btn" href="./checklist/">文字だけのチェックリスト</a>
       </div>
   <p class="msg" id="cam-msg" role="status"></p>
-  <p class="links"><span style="color:var(--sub)">版 12/24 02:35</span><a href="/about-games/">プライバシーとクレジット</a></p>
+  <p class="links"><span style="color:var(--sub)">版 12/24 08:45</span><a href="/about-games/">プライバシーとクレジット</a></p>
 </div></section>
 
 <section id="s-check" class="hidden">
   <canvas id="cv"></canvas>
   <div class="top"><button type="button" class="x" id="b-x" aria-label="やめて最初に戻る">✕</button><div class="mid"><b id="area"><img id="area-pic" alt="" class="hidden"><span id="area-t"></span></b><span class="focus" id="focus"></span><div class="dots" id="dots"></div></div><span class="timer hidden" id="timer"></span></div>
   <div class="flash" id="flash" aria-hidden="true">✓</div>
-  <div class="cue hidden" id="cue"><b id="cue-q"></b><span id="cue-h"></span><i id="cue-s"></i><em id="cue-t"></em></div>
+  <div class="cue hidden" id="cue"><b id="cue-q"></b><span id="cue-h"></span><i id="cue-s"></i><em id="cue-t"></em><span class="guide hidden" id="guide" aria-label="右へスライドでOK、左へスライドで気になる"><b class="gl">！</b><span class="track"><span class="knob"></span></span><b class="gr">✓</b></span></div>
   <div class="swipe" id="swipe" aria-hidden="true"><span class="l">気になる</span><span class="r">大丈夫</span></div>
   <div class="status hidden" id="status"></div>
   <div class="count hidden" id="count" aria-live="assertive"></div>
@@ -269,7 +284,7 @@ function frame(now){
   const A=cv.width/cv.height,base=cover(W,H,A);
   let t=base;
   const key=s.c.length&&!s.snap?s.c[p][1]:null;
-  if(key&&lms){
+  if(key&&lms&&s.r!=='hair'){
     if(!lock||lock.k!==key+i+'_'+p||lock.W!==W){
       const z=region(key,W,H,A,band(),1,[0,0]);
       // gentle zoom toward the spot, kept above the panel
@@ -311,11 +326,12 @@ function render(){
   $('items').innerHTML=h;
   if(s.sug){const nx=[...$('items').querySelectorAll('.item')].find(b=>b.getAttribute('aria-pressed')!=='true');if(nx)nx.classList.add('nextup')}
   const compact=!s.sug;$('s-check').classList.toggle('compact',compact);
-  $('cue').classList.toggle('hidden',!compact||(s.snap&&!snapImg&&!!stream&&false));
+  $('cue').classList.toggle('hidden',!compact);
   $('cue').style.top=((CUE[s.r]??.6)*100)+'%';
   $('cue-q').textContent=i===0?'顔が真ん中に来るように持って、画面をタップ':(cp?cp[0]:'');
   $('cue-h').textContent='';
-  $('cue-t').textContent=i>0&&cp&&!swiped?'大丈夫なら右へ、気になるなら左へスライド':'';
+  $('cue-t').textContent='';
+  $('guide').classList.toggle('hidden',!(i>0&&cp&&!s.snap&&ck[i+'_'+p]===undefined)&&!(s.snap&&snapImg&&ck[i+'_'+p]===undefined));
   const v=ck[i+'_'+p],st=$('cue-s');st.textContent=i>0&&cp&&v!==undefined?(v===true?'✓ OKにしました':'！ 気になるにしました'):'';st.className=v===true?'ok':'ng';
   [...$('dots').children].forEach((d,a)=>{d.className=a===i?'now':(a<i||done(a)?'done':'')});
   $('b-back').style.visibility=i===0?'hidden':'visible';
