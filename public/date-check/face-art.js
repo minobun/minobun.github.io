@@ -6,10 +6,10 @@
     <path d="M60 18c-22 0-36 16-36 40v14c0 26 16 48 36 48s36-22 36-48V58c0-24-14-40-36-40z" fill="none" stroke="currentColor" stroke-width="2"/>
     <path d="M24 60c2-26 18-40 36-40s34 14 36 40c-6-12-18-18-36-18s-30 6-36 18z" fill="currentColor" opacity=".14"/>
     <path d="M24 70c-6 0-8 4-7 9s4 9 8 8M96 70c6 0 8 4 7 9s-4 9-8 8" fill="none" stroke="currentColor" stroke-width="2"/>
-    <path d="M38 62h14M68 62h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    <path d="M40 72q5-4 10 0M70 72q5-4 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    <path d="M60 74l-4 18q4 3 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M50 104q10 6 20 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`;
+    <path d="M39 60q6-3 12 0M69 60q6-3 12 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+    <circle cx="45" cy="70" r="3" fill="currentColor"/><circle cx="75" cy="70" r="3" fill="currentColor"/>
+    <path d="M60 78l-3 12q3 2 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 103q11 8 22 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`;
   // a fingertip: rounded capsule pointing toward (x,y) from angle a (deg)
   const finger=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-6" y="0" width="12" height="34" rx="6" fill="var(--card,#fff)" stroke="${A}" stroke-width="2"/><path d="M-3 7h6" stroke="${A}" stroke-width="1.5" stroke-linecap="round"/></g>`;
   const arrow=(d)=>`<path d="${d}" fill="none" stroke="${A}" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah)"/>`;
