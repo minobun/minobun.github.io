@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鼻毛まちがい探し</title>
+  <meta name="description" content="上と下の絵で、ちがうところを見つけるまちがい探し。ただし、ちがいは全部鼻毛。鼻毛検問官シリーズ。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- タイトル -->
+    <section id="screen-title" class="screen active">
+      <p class="kicker">鼻毛検問官シリーズ</p>
+      <h1 class="title-text">まちがい探し</h1>
+      <p class="subtitle">上と下の絵で、ちがうところを見つけよう。</p>
+      <div class="rules">
+        <ul>
+          <li>ちがうところを、上か下の絵でタップ</li>
+          <li>1ステージ5か所、制限時間30秒</li>
+          <li>全3ステージ、だんだん人が増えて小さくなる</li>
+          <li>まちがえてタップすると、-2秒</li>
+        </ul>
+        <p class="hint">※ちがいは全部、同じものです。</p>
+      </div>
+      <button id="btn-start" class="btn btn-primary">はじめる</button>
+    </section>
+
+    <!-- プレイ中 -->
+    <section id="screen-playing" class="screen screen-play">
+      <div class="hud">
+        <div class="hud-item">
+          <span class="label">ステージ</span>
+          <span id="stage-display" class="value">1/3</span>
+        </div>
+        <div class="hud-item hud-found">
+          <span class="label" id="scene-name">会議室</span>
+          <span id="found-dots" class="dots"></span>
+        </div>
+        <div class="hud-item">
+          <span class="label">時間</span>
+          <span id="time-display" class="value">30</span>
+        </div>
+      </div>
+      <div class="timer-bar-container"><div id="timer-bar" class="timer-bar"></div></div>
+      <div class="boards">
+        <div class="board"><div id="board-a" class="board-svg"></div></div>
+        <div class="board"><div id="board-b" class="board-svg"></div></div>
+      </div>
+      <p class="play-hint">ちがうところを、上か下の絵でタップ</p>
+      <div id="pop" class="pop"></div>
+    </section>
+
+    <!-- ステージ結果 -->
+    <section id="screen-stage" class="screen">
+      <h2 id="stage-title" class="stage-title">ステージクリア！</h2>
+      <p id="stage-sub" class="stage-sub"></p>
+      <div id="lineup" class="lineup"></div>
+      <p id="lineup-caption" class="lineup-caption">整えたら、この通り。</p>
+      <div id="stage-points" class="stage-points"></div>
+      <button id="btn-next" class="btn btn-primary">次へ</button>
+    </section>
+
+    <!-- おまけ前の演出 -->
+    <section id="screen-twist" class="screen">
+      <div class="twist-content">
+        <p class="twist-text" id="twist-1">おつかれさまでした。</p>
+        <p class="twist-text" id="twist-2">最後に…</p>
+        <p class="twist-text twist-emphasis" id="twist-3">あなたと、<br>鏡の中のあなた。</p>
+        <button id="btn-mirror" class="btn btn-primary hidden">見くらべる</button>
+      </div>
+    </section>
+
+    <!-- おまけの結果 -->
+    <section id="screen-mirror-result" class="screen">
+      <div id="mirror-result-text" class="twist-result has-nose-hair">🚨 あなたにも鼻毛！</div>
+      <div id="mirror-face" class="mirror-face"></div>
+      <p class="mirror-line">整えて、かっこよくいこうぜ！</p>
+      <button id="btn-result" class="btn btn-primary">結果を見る</button>
+    </section>
+
+    <!-- 最終結果 -->
+    <section id="screen-score" class="screen">
+      <h2 class="score-title">まちがい探し終了！</h2>
+      <div class="final-score-container">
+        <div id="rank-display" class="rank-display"></div>
+        <div id="final-found" class="final-found"></div>
+        <div id="final-score" class="final-score"></div>
+        <div id="score-comment" class="score-comment"></div>
+      </div>
+      <div id="score-breakdown" class="score-breakdown"></div>
+      <div class="score-actions">
+        <button id="btn-share" class="btn btn-tweet">シェア</button>
+        <button id="btn-retry" class="btn btn-primary">もう一度！</button>
+      </div>
+      <a class="next-game" href="https://minobun.github.io/nose-hair-inspector/" target="_blank" rel="noopener">鼻毛検問官でも遊ぶ →</a>
+    </section>
+
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
