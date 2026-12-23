@@ -32,6 +32,7 @@ button:disabled{opacity:.4}
 .how b{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--ac);display:grid;place-items:center;font-size:14px}
 .startbtns{display:grid;gap:10px;margin-top:auto}
 .startbtns>*{width:100%;min-height:56px;font-size:17px}
+.safe{margin:0;text-align:center;font-size:15px;line-height:1.5;color:var(--ink);background:var(--soft);border-radius:14px;padding:10px 12px}
 .note{font-size:13px;color:var(--sub);margin:10px 0 0}
 .note a{color:var(--ac)}
 /* check screen */
@@ -87,13 +88,15 @@ button:disabled{opacity:.4}
 
 <section class="screen" id="s-start">
   <h1>会う前の5分チェック</h1>
-  <p class="sub">デート前の身だしなみチェックを、天気を見るくらいの手軽さで。インストールはいりません。</p>
+  <p style="font-size:19px;margin-bottom:4px">デート前に、ちょっと確認してみよう。</p>
+  <p class="sub">インストールなしで、天気を見るくらいの手軽さで。</p>
   <ol class="how">
     <li><b>1</b><span>「カメラで始める」を押して、スマホを顔の正面で持ちます。</span></li>
     <li><b>2</b><span>髪、後頭部、目元、鼻、口元の順に、画面がその場所を自動でアップにします。</span></li>
     <li><b>3</b><span>大丈夫なところをタップ。ボタンは全部右下にあり、チェックしなくても「次へ」で進めます。</span></li>
   </ol>
   <div class="startbtns">
+    <p class="safe"><b>カメラの映像は、保存も送信もしません。この画面に映すだけです。</b></p>
     <button class="pri" id="b-cam" type="button">カメラで始める</button>
     <label class="btn" for="f-photo">自撮り写真で始める<input id="f-photo" type="file" accept="image/*" capture="user" class="hidden"></label>
   </div>
