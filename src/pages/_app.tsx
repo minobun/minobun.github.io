@@ -1,13 +1,19 @@
 import { fonts } from '@/lib/fonts';
-import { ChakraProvider, extendTheme } from '@chakra-ui/react';
+import { ChakraProvider, createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
 import type { AppProps } from "next/app";
 
-export const theme = extendTheme({
-  fonts: {
-    heading: 'var(--font-zen)',
-    body: 'var(--font-zen)',
-  }
+const config = defineConfig({
+  theme: {
+    tokens: {
+      fonts: {
+        heading: { value: 'var(--font-zen)' },
+        body: { value: 'var(--font-zen)' },
+      },
+    },
+  },
 });
+
+export const system = createSystem(defaultConfig, config);
 
 export default function App({ Component, pageProps }: AppProps) {
   return (
@@ -19,7 +25,7 @@ export default function App({ Component, pageProps }: AppProps) {
         }
       `}
       </style>
-      <ChakraProvider theme={theme}>
+      <ChakraProvider value={system}>
         <Component {...pageProps} />
       </ChakraProvider>
     </>
