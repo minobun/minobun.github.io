@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>距離ならべ（一人用）</title>
+<meta name="claude:search" content="基準都市からの直線距離で世界の都市を近い順に一列に並べ、新しく出てくる都市がどの隙間に入るかをタップで当てる一人用の地理クイズゲーム。10問で、答えると距離（km）が明かされ、都市カードが並びに加わって後半ほど隙間が細かくなる。海色の盤面に、大陸ごとに色分けした紙のカードを並べるボードゲーム風の見た目。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--sea:#1d5b86;--sea2:#164a6e;--ink:#12293a;--paper:#fffaf0;--paper2:#f3e9d2;
+--gold:#ffcc33;--red:#e5483a;--green:#2f9e5b;
+--as:#e5483a;--eu:#3567d6;--af:#e99a2c;--na:#2f9e5b;--sa:#8f55cc;--oc:#17a9a4}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--sea2)}
+body{margin:0;color:#fff;font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background:
+ radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.10),transparent 60%),
+ linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/44px 44px,
+ linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/44px 44px,
+ var(--sea)}
+button{font:inherit;color:inherit}
+.wrap{max-width:540px;margin:0 auto;padding:0 16px}
+header{padding:16px 0 6px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font:400 30px/1.05 "Dela Gothic One",sans-serif;letter-spacing:.02em;text-shadow:3px 3px 0 var(--ink)}
+.sub{margin:4px 0 0;font-size:14px;font-weight:700;color:#d6e8f3}
+.token{flex:none;width:62px;height:62px;border-radius:50%;background:var(--gold);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;text-align:center;line-height:1}
+.token b{font:400 26px "Dela Gothic One",sans-serif;display:block}
+.token small{font-size:11px;font-weight:900}
+.pips{display:flex;gap:6px;margin:12px 0 0}
+.pip{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:rgba(255,255,255,.25)}
+.pip.now{background:var(--paper);box-shadow:0 0 0 3px var(--gold)}
+.pip.ok{background:var(--green)}.pip.ng{background:var(--red)}
+.track{position:relative;margin:14px 0 4px;height:46px;background:var(--paper2);border:3px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.track .tick{position:absolute;top:0;bottom:16px;width:2px;background:rgba(18,41,58,.25)}
+.track .lab{position:absolute;bottom:1px;font-size:11px;font-weight:900;transform:translateX(-50%)}
+.track .lab.l0{transform:none}
+.tk{position:absolute;top:7px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid var(--ink);transition:left .7s cubic-bezier(.3,1.4,.5,1)}
+.tk.base{background:var(--gold);border-radius:3px;transform:rotate(45deg)}
+.tk.new{width:22px;height:22px;margin-left:-11px;top:4px;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.hand{padding:10px 0 4px}
+.qcard{position:relative;display:flex;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:0 6px 0 var(--ink);transform:rotate(-1.6deg);overflow:hidden}
+.band{flex:none;width:14px}
+.qcard .body{flex:1;padding:10px 14px 12px}
+.tag{display:inline-block;font-size:12px;font-weight:900;background:var(--ink);color:var(--paper);border-radius:4px;padding:1px 7px}
+.qcard .name{font:400 34px/1.1 "Dela Gothic One",sans-serif;margin:6px 0 2px}
+.qcard .where{font-size:14px;font-weight:700;color:#4a5b66}
+.qcard .q{flex:none;display:grid;place-items:center;padding:0 16px;border-left:3px dashed rgba(18,41,58,.35);font:400 26px "Dela Gothic One",sans-serif;text-align:center}
+.qcard .q small{display:block;font:900 11px "Zen Kaku Gothic New",sans-serif}
+main{padding:10px 0 150px}
+ol{list-style:none;margin:0;padding:0}
+.card{display:flex;align-items:stretch;background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:9px;box-shadow:0 3px 0 var(--ink);overflow:hidden}
+ol>li:nth-child(4n+1) .card{transform:rotate(-.5deg)}ol>li:nth-child(4n+3) .card{transform:rotate(.6deg)}
+.card .band{width:10px}
+.card .in{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px}
+.card .n{font:400 19px/1.15 "Dela Gothic One",sans-serif}
+.card .c{display:block;font-size:12px;font-weight:700;color:#5a6a74}
+.card .km{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card.start{background:var(--gold)}
+.card.start .c{color:var(--ink)}
+.pin{flex:none;width:34px;display:grid;place-items:center;background:var(--ink)}
+.card.new{box-shadow:0 0 0 4px var(--gold),0 3px 0 4px var(--ink);animation:drop .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:translateY(-40px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.slot{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:6px 0;border:2px dashed rgba(255,255,255,.5);border-radius:9px;background:transparent;color:rgba(255,255,255,.8);font-weight:900;font-size:14px;cursor:pointer;transition:background .15s}
+.slot:hover{background:rgba(255,255,255,.12)}
+.slot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.slot.sel{border:3px solid var(--gold);background:rgba(255,204,51,.18);color:#fff;font-size:15px}
+.slot.sel span{background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:2px 10px;margin-right:8px;font:400 15px "Dela Gothic One",sans-serif;transform:rotate(-2deg)}
+.gapsp{height:8px}
+.miss{display:flex;align-items:center;gap:8px;margin:6px 0;min-height:36px;border:2.5px dashed var(--red);border-radius:9px;padding:4px 12px;font-weight:900;font-size:14px;background:rgba(229,72,58,.15)}
+.miss i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:13px}
+.tray{position:fixed;left:0;right:0;bottom:0;background:var(--ink);border-top:4px solid var(--paper2);padding:10px 0 calc(12px + env(safe-area-inset-bottom))}
+.msg{font-weight:700;font-size:15px;min-height:1.5em;margin:0 0 8px}
+.msg b{font:400 18px "Dela Gothic One",sans-serif;margin-right:6px}
+.msg.ok b{color:#6fe39b}.msg.ng b{color:#ff8a7c}
+.go{display:block;width:100%;min-height:54px;border:3px solid #000;border-radius:12px;background:var(--gold);color:var(--ink);font:400 19px "Dela Gothic One",sans-serif;box-shadow:0 5px 0 #000;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go[disabled]{background:#6b7a84;color:#d9e0e4;cursor:default;box-shadow:0 5px 0 #000;transform:none}
+.result{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink);padding:18px 16px;margin-top:6px}
+.big{font:400 56px/1 "Dela Gothic One",sans-serif;margin-top:6px}
+.big small{font-size:22px}
+.result p{margin:8px 0 12px;font-weight:700}
+.hist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:2px dashed rgba(18,41,58,.2);font-weight:700}
+.stamp{flex:none;font-size:12px;font-weight:900;border:2.5px solid currentColor;border-radius:999px;padding:1px 9px;transform:rotate(-6deg)}
+.stamp.ok{color:var(--green)}.stamp.ng{color:var(--red)}
+.order{font-size:13px;color:#4a5b66;margin:12px 0 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1>距離ならべ</h1><p class="sub">ロンドンから近い順に並べよう</p></div>
+    <div class="token" aria-label="得点"><div><b id="score">0</b><small>点</small></div></div>
+  </div>
+  <div class="pips" id="pips" aria-label="進み具合"></div>
+  <div class="track" id="track" aria-hidden="true"></div>
+</div></header>
+<div class="wrap hand" id="hand"></div>
+<main><div class="wrap" id="board"></div></main>
+<div class="tray"><div class="wrap"><p class="msg" id="msg" aria-live="polite"></p><button class="go" id="go" disabled>隙間を選んでね</button></div></div>
+<script>
+{
+// [日本語名, 国, 緯度, 経度, 大陸]
+const CITIES=[
+["ロンドン","イギリス",51.507,-0.128,"eu"],
+["東京","日本",35.690,139.692,"as"],["大阪","日本",34.694,135.502,"as"],["札幌","日本",43.062,141.354,"as"],["那覇","日本",26.212,127.681,"as"],
+["パリ","フランス",48.857,2.352,"eu"],["ベルリン","ドイツ",52.520,13.405,"eu"],["ローマ","イタリア",41.903,12.496,"eu"],["ミラノ","イタリア",45.464,9.190,"eu"],
+["マドリード","スペイン",40.417,-3.704,"eu"],["バルセロナ","スペイン",41.385,2.173,"eu"],["リスボン","ポルトガル",38.722,-9.139,"eu"],["ダブリン","アイルランド",53.350,-6.260,"eu"],
+["エディンバラ","イギリス",55.953,-3.189,"eu"],["アムステルダム","オランダ",52.370,4.895,"eu"],["ウィーン","オーストリア",48.208,16.373,"eu"],["プラハ","チェコ",50.076,14.438,"eu"],
+["チューリッヒ","スイス",47.377,8.542,"eu"],["ワルシャワ","ポーランド",52.230,21.012,"eu"],["ブダペスト","ハンガリー",47.498,19.040,"eu"],["ストックホルム","スウェーデン",59.329,18.069,"eu"],
+["オスロ","ノルウェー",59.914,10.752,"eu"],["コペンハーゲン","デンマーク",55.676,12.568,"eu"],["ヘルシンキ","フィンランド",60.170,24.938,"eu"],["レイキャビク","アイスランド",64.147,-21.942,"eu"],
+["アテネ","ギリシャ",37.984,23.728,"eu"],["イスタンブール","トルコ",41.008,28.978,"eu"],["モスクワ","ロシア",55.756,37.617,"eu"],["キーウ","ウクライナ",50.450,30.523,"eu"],
+["カイロ","エジプト",30.044,31.236,"af"],["マラケシュ","モロッコ",31.629,-7.981,"af"],["ナイロビ","ケニア",-1.292,36.822,"af"],["ラゴス","ナイジェリア",6.524,3.379,"af"],
+["アディスアベバ","エチオピア",9.030,38.740,"af"],["ヨハネスブルグ","南アフリカ",-26.204,28.047,"af"],["ケープタウン","南アフリカ",-33.925,18.424,"af"],
+["ドバイ","アラブ首長国連邦",25.205,55.271,"as"],["テヘラン","イラン",35.689,51.389,"as"],["エルサレム","イスラエル",31.769,35.216,"as"],["リヤド","サウジアラビア",24.713,46.675,"as"],
+["デリー","インド",28.614,77.209,"as"],["ムンバイ","インド",19.076,72.878,"as"],["バンガロール","インド",12.972,77.594,"as"],["コルカタ","インド",22.573,88.364,"as"],
+["カトマンズ","ネパール",27.717,85.324,"as"],["ダッカ","バングラデシュ",23.811,90.413,"as"],["バンコク","タイ",13.756,100.502,"as"],["ハノイ","ベトナム",21.028,105.854,"as"],
+["ホーチミン","ベトナム",10.823,106.630,"as"],["シンガポール","シンガポール",1.352,103.820,"as"],["クアラルンプール","マレーシア",3.139,101.687,"as"],["ジャカルタ","インドネシア",-6.209,106.846,"as"],
+["バリ島（デンパサール）","インドネシア",-8.650,115.217,"as"],["マニラ","フィリピン",14.600,120.984,"as"],["セブ","フィリピン",10.316,123.885,"as"],["香港","中国",22.320,114.169,"as"],
+["台北","台湾",25.033,121.565,"as"],["上海","中国",31.230,121.474,"as"],["北京","中国",39.904,116.407,"as"],["ソウル","韓国",37.567,126.978,"as"],["ウランバートル","モンゴル",47.886,106.906,"as"],
+["ウラジオストク","ロシア",43.116,131.886,"as"],["グアム（ハガニア）","アメリカ",13.444,144.794,"oc"],["シドニー","オーストラリア",-33.869,151.209,"oc"],["メルボルン","オーストラリア",-37.814,144.963,"oc"],
+["パース","オーストラリア",-31.953,115.857,"oc"],["オークランド","ニュージーランド",-36.849,174.763,"oc"],["ホノルル","アメリカ",21.307,-157.858,"oc"],["アンカレッジ","アメリカ",61.218,-149.900,"na"],
+["バンクーバー","カナダ",49.283,-123.121,"na"],["シアトル","アメリカ",47.606,-122.332,"na"],["サンフランシスコ","アメリカ",37.775,-122.419,"na"],["ロサンゼルス","アメリカ",34.052,-118.244,"na"],
+["ラスベガス","アメリカ",36.170,-115.140,"na"],["デンバー","アメリカ",39.739,-104.990,"na"],["シカゴ","アメリカ",41.878,-87.630,"na"],["ニューヨーク","アメリカ",40.713,-74.006,"na"],
+["ワシントンD.C.","アメリカ",38.907,-77.037,"na"],["ボストン","アメリカ",42.360,-71.059,"na"],["マイアミ","アメリカ",25.762,-80.192,"na"],["トロント","カナダ",43.653,-79.383,"na"],
+["モントリオール","カナダ",45.502,-73.567,"na"],["メキシコシティ","メキシコ",19.433,-99.133,"na"],["ハバナ","キューバ",23.113,-82.366,"na"],["ボゴタ","コロンビア",4.711,-74.072,"sa"],
+["リマ","ペルー",-12.046,-77.043,"sa"],["サンティアゴ","チリ",-33.449,-70.669,"sa"],["ブエノスアイレス","アルゼンチン",-34.604,-58.382,"sa"],["リオデジャネイロ","ブラジル",-22.907,-43.173,"sa"],
+["サンパウロ","ブラジル",-23.551,-46.633,"sa"]
+];
+const CONT={as:"アジア",eu:"ヨーロッパ",af:"アフリカ",na:"北アメリカ",sa:"南アメリカ",oc:"オセアニア"};
+const BASE=0,FIRST=1,TOTAL=10,MIN_DIFF=300,CLOSE=800,MAXKM=20038;
+const rad=x=>x*Math.PI/180;
+const hav=(a,b)=>{const[,,la1,lo1]=CITIES[a],[,,la2,lo2]=CITIES[b];const s=Math.sin(rad(la2-la1)/2)**2+Math.cos(rad(la1))*Math.cos(rad(la2))*Math.sin(rad(lo2-lo1)/2)**2;return 2*6371*Math.asin(Math.sqrt(s))};
+const D=CITIES.map((_,i)=>hav(BASE,i));
+const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+const km=i=>fmt(D[i])+'km';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=i=>`var(--${CITIES[i][4]})`;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let S;
+const save=()=>window.claude?.hot?.snapshot?.(()=>S);
+
+function pick(line){
+  const all=[BASE,...line],used=new Set(all);
+  const ok=CITIES.map((_,i)=>i).filter(i=>!used.has(i)&&all.every(j=>Math.abs(D[i]-D[j])>=MIN_DIFF));
+  if(!ok.length)return -1;
+  const near=i=>Math.min(...all.map(j=>Math.abs(D[i]-D[j])));
+  const close=ok.filter(i=>near(i)<CLOSE);
+  const pool=(close.length&&Math.random()<.4)?close:ok;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+const gapOf=(line,c)=>line.filter(i=>D[i]<D[c]).length;
+function nb(){let best=null;for(const j of [BASE,...S.line]){const d=Math.abs(D[j]-D[S.cur]);if(!best||d<best.d)best={j,d}}return best}
+
+function newGame(){S={line:[FIRST],q:1,score:0,cur:-1,sel:-1,phase:'ask',hist:[]};S.cur=pick(S.line);render()}
+
+function card(id,cls=''){
+  const c=CITIES[id];
+  if(id===BASE)return `<div class="card start"><div class="pin"><svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#ffcc33" stroke="#fffaf0" stroke-width="1.5"/><circle cx="8" cy="8" r="2.6" fill="#12293a"/></svg></div><div class="in"><span><span class="n">${esc(c[0])}</span><span class="c">スタート地点</span></span><span class="km">0km</span></div></div>`;
+  return `<div class="card ${cls}"><div class="band" style="background:${col(id)}"></div><div class="in"><span><span class="n">${esc(c[0])}</span><span class="c">${esc(c[1])}・${CONT[c[4]]}</span></span><span class="km">${km(id)}</span></div></div>`;
+}
+const slot=k=>{const s=S.sel===k;return `<li><button class="slot${s?' sel':''}" data-g="${k}" aria-label="${k}番目の隙間に入れる">${s?`<span>${esc(CITIES[S.cur][0])}</span>ここに入れる`:'ここ？'}</button></li>`};
+
+function render(){
+  save();
+  $('score').textContent=S.score;
+  $('pips').innerHTML=Array.from({length:TOTAL},(_,i)=>{const h=S.hist[i];return `<span class="pip ${h?(h.ok?'ok':'ng'):(i===S.q-1&&S.phase!=='done'?'now':'')}"></span>`}).join('');
+  drawTrack();
+  if(S.phase==='done')return renderDone();
+  const c=CITIES[S.cur],reveal=S.phase==='shown';
+  $('hand').innerHTML=`<div class="qcard"><div class="band" style="background:${col(S.cur)}"></div><div class="body"><span class="tag">お題 ${S.q}/${TOTAL}</span><div class="name">${esc(c[0])}</div><div class="where">${esc(c[1])}・${CONT[c[4]]}</div></div><div class="q"><div>${reveal?fmt(D[S.cur]):'？'}<small>km</small></div></div></div>`;
+  let h='<ol><li>'+card(BASE)+'</li>';
+  if(!reveal){
+    S.line.forEach((id,k)=>{h+=slot(k)+'<li>'+card(id)+'</li>'});
+    h+=slot(S.line.length);
+  }else{
+    const right=gapOf(S.line,S.cur);
+    const miss='<li class="miss"><i>×</i>あなたが入れた場所</li>';
+    const sp='<li class="gapsp"></li>';
+    const at=k=>k===right?sp+'<li>'+card(S.cur,'new')+'</li>'+sp:(k===S.sel?miss:sp);
+    S.line.forEach((id,k)=>{h+=at(k)+'<li>'+card(id)+'</li>'});
+    h+=at(S.line.length);
+  }
+  $('board').innerHTML=h+'</ol>';
+  const go=$('go'),m=$('msg');
+  if(!reveal){
+    go.disabled=S.sel<0;go.textContent=S.sel<0?'隙間を選んでね':'これで決定';
+    m.className='msg';m.textContent=S.sel<0?`${c[0]}は、どこに入る？`:'よければ決定。ほかの隙間も選び直せます。';
+    document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.g;render()});
+  }else{
+    go.disabled=false;go.textContent=S.q>=TOTAL?'結果を見る':'次のお題へ';
+    const right=gapOf(S.line,S.cur),off=Math.abs(S.sel-right),n=nb();
+    const tip=n.d<CLOSE?`となりの${CITIES[n.j][0]}とは、たった${fmt(n.d)}km差。`:`${c[0]}まで${km(S.cur)}でした。`;
+    m.className='msg '+(off?'ng':'ok');
+    m.innerHTML=(off?`<b>おしい！ ${off}つズレ</b>`:'<b>正解！ +1点</b>')+esc(tip);
+    document.querySelector('.card.new')?.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});
+  }
+}
+function drawTrack(){
+  let h='';
+  for(let k=0;k<=8;k++){const p=k*2500/MAXKM*100;if(k)h+=`<span class="tick" style="left:${p}%"></span>`;if(k%2===0)h+=`<span class="lab${k?'':' l0'}" style="left:${k?p:1}%">${k?(k*2500/10000)+'万km':'0'}</span>`}
+  const ids=[BASE,...S.line];if(S.phase==='shown')ids.push(S.cur);
+  ids.forEach(id=>{const isNew=S.phase==='shown'&&id===S.cur;h+=`<span class="tk${id===BASE?' base':''}${isNew?' new':''}" style="left:${Math.max(2,Math.min(98,D[id]/MAXKM*100))}%;${id===BASE?'':'background:'+col(id)}"></span>`});
+  $('track').innerHTML=h;
+}
+function renderDone(){
+  $('hand').innerHTML='';
+  const best=S.hist.reduce((a,h)=>(!a||h.d<a.d)?h:a,null);
+  const word=S.score>=8?'地図が頭に入ってますね。':S.score>=5?'いい勝負でした。':'次はもっと詰められるはず。';
+  $('board').innerHTML=`<section class="result"><span class="tag">結果</span><div class="big">${S.score}<small> / ${TOTAL}点</small></div><p>${word}${best?` いちばんの僅差は${esc(best.name)}で、となりと${fmt(best.d)}km差でした。`:''}</p>
+  <ol class="hist">${S.hist.map((h,i)=>`<li><span>${i+1}. ${esc(h.name)}　${esc(h.km)}</span><span class="stamp ${h.ok?'ok':'ng'}">${h.ok?'正解':h.off+'つズレ'}</span></li>`).join('')}</ol>
+  <p class="order">完成した並び：${[BASE,...S.line].map(i=>esc(CITIES[i][0])).join(' → ')}</p></section>`;
+  $('msg').className='msg';$('msg').textContent='同じロンドンから、別のお題でもう一回。';
+  $('go').disabled=false;$('go').textContent='もう一回あそぶ';
+}
+$('go').onclick=()=>{
+  if(S.phase==='done')return newGame();
+  if(S.phase==='ask'){
+    if(S.sel<0)return;
+    const right=gapOf(S.line,S.cur),off=Math.abs(S.sel-right);
+    if(!off)S.score++;
+    S.hist.push({name:CITIES[S.cur][0],km:km(S.cur),ok:!off,off,d:nb().d});
+    S.phase='shown';return render();
+  }
+  S.line=[...S.line,S.cur].sort((a,b)=>D[a]-D[b]);
+  if(S.q>=TOTAL){S.phase='done';return render()}
+  S.q++;S.sel=-1;S.phase='ask';S.cur=pick(S.line);
+  if(S.cur<0)S.phase='done';
+  window.scrollTo?.({top:0,behavior:reduce?'auto':'smooth'});
+  render();
+};
+const start=d=>{if(d&&Array.isArray(d.line)&&d.phase){S=d;render()}else newGame()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
