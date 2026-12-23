@@ -10,6 +10,8 @@ export default function Home() {
                 tag: "list",
                 title: "最近の更新",
                 contents: [
+                    { text: "2026-12-23 「鼻毛検問官」を公開しました。", href: "/nose-hair-inspector/" },
+                    { text: "2026-12-23 「距離ならべ」を公開しました。", href: "/kyori-narabe/" },
                     "2024-10-14 「Tablify PDF」のページを作成しました。 ",
                     "2024-8-14 「都道府県落とし」のページを作成しました。 ",
                     "2024-04-01 Webサイトを移行しました。 ",

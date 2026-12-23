@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鼻毛検問官</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- タイトル画面 -->
+    <div id="screen-title" class="screen active">
+      <h1 class="title-text">👮 鼻毛検問官</h1>
+      <p class="subtitle">通行人の鼻毛をチェックせよ！</p>
+      <div class="demo-face" id="title-face"></div>
+      <div class="rules">
+        <h3>ルール</h3>
+        <ul>
+          <li>✅ ボタン → 鼻毛なし（通過）</li>
+          <li>❌ ボタン → 鼻毛あり（拒否）</li>
+          <li>制限時間: 3秒/人</li>
+          <li>全10人を検問！</li>
+        </ul>
+        <div class="scoring-info">
+          <div class="score-row correct">正解: +10点</div>
+          <div class="score-row wrong">不正解: -5〜10点</div>
+          <div class="score-row timeout">時間切れ: -5点</div>
+        </div>
+      </div>
+      <button id="btn-start" class="btn btn-primary">検問開始！</button>
+    </div>
+
+    <!-- プレイ中画面 -->
+    <div id="screen-playing" class="screen">
+      <div class="hud">
+        <div class="hud-left">
+          <span class="label">スコア</span>
+          <span id="score-display" class="value">0</span>
+        </div>
+        <div class="hud-center">
+          <span class="label">残り</span>
+          <span id="person-display" class="value">1/10</span>
+        </div>
+        <div class="hud-right">
+          <span class="label">時間</span>
+          <span id="time-display" class="value">3.0</span>
+        </div>
+      </div>
+
+      <div class="timer-bar-container">
+        <div id="timer-bar" class="timer-bar"></div>
+      </div>
+
+      <div class="character-stage">
+        <div id="character-display" class="character-display"></div>
+        <div class="character-label">この人の鼻毛は？</div>
+      </div>
+
+      <div class="action-buttons">
+        <button id="btn-pass" class="btn btn-pass">
+          <span class="btn-icon">✅</span>
+          <span class="btn-text">通過</span>
+        </button>
+        <button id="btn-reject" class="btn btn-reject">
+          <span class="btn-icon">❌</span>
+          <span class="btn-text">拒否</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- フィードバック画面 -->
+    <div id="screen-feedback" class="screen">
+      <div id="feedback-content" class="feedback-content">
+        <div id="feedback-icon" class="feedback-icon"></div>
+        <div id="feedback-message" class="feedback-message"></div>
+        <div id="feedback-points" class="feedback-points"></div>
+      </div>
+    </div>
+
+    <!-- オチ演出画面 -->
+    <div id="screen-twist" class="screen">
+      <div class="twist-content">
+        <p class="twist-text" id="twist-text-1">お疲れ様でした。</p>
+        <p class="twist-text" id="twist-text-2">最後に…</p>
+        <p class="twist-text twist-emphasis" id="twist-text-3">あなた自身も<br>検問します！</p>
+        <div id="player-face-display" class="player-face-display"></div>
+        <div id="twist-result" class="twist-result hidden"></div>
+        <button id="btn-twist-next" class="btn btn-primary hidden">結果を見る</button>
+      </div>
+    </div>
+
+    <!-- スコア画面 -->
+    <div id="screen-score" class="screen">
+      <h2 class="score-title">検問終了！</h2>
+      <div class="final-score-container">
+        <div id="rank-display" class="rank-display"></div>
+        <div id="final-score-display" class="final-score-display"></div>
+        <div id="score-comment" class="score-comment"></div>
+      </div>
+      <div class="score-breakdown" id="score-breakdown"></div>
+      <div class="score-actions">
+        <button id="btn-tweet" class="btn btn-tweet">🐦 シェア</button>
+        <button id="btn-retry" class="btn btn-primary">もう一度！</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

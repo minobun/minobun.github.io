@@ -1,7 +1,12 @@
+export type LinkItem = {
+    text: string,
+    href: string,
+}
+
 export type CardType = {
     tag: string,
     title: string,
-    contents: string[],
+    contents: (string | LinkItem)[],
     imagePath?: string,
     imageCaption?: string,
 }
