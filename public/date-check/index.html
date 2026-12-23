@@ -70,7 +70,7 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .dots i.done{background:#8fcfcd}
 .dots i.now{background:#fff;width:20px;border-radius:4px}
 .timer{font-variant-numeric:tabular-nums;opacity:.85}
-.cue{position:absolute;left:16px;right:16px;top:max(104px,calc(env(safe-area-inset-top) + 92px));text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cue{z-index:3;position:absolute;left:16px;right:16px;top:max(104px,calc(env(safe-area-inset-top) + 92px));text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
 .cue b{font-size:24px;line-height:1.35;font-weight:700;background:rgba(0,0,0,.66);padding:8px 16px;border-radius:16px}
 .cue span{font-size:15px;font-weight:600;background:rgba(0,0,0,.55);padding:3px 12px;border-radius:999px}
 .cue em{font-style:normal;font-size:14px;font-weight:600;color:#8fcfcd;background:rgba(0,0,0,.55);padding:2px 12px;border-radius:999px}
@@ -154,7 +154,7 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
     <div class="info"><div class="art" id="art"></div><div><h2 id="st-title"></h2><p id="st-hand"></p></div></div>
     <div class="items" id="items"></div>
     <div class="side">
-      <button type="button" class="b-back" id="b-back" aria-label="戻る">戻る</button>
+      <button type="button" class="b-back hidden" id="b-back" aria-label="戻る">戻る</button>
       <button type="button" class="b-next" id="b-ok">次へ</button>
     </div>
   </div>
@@ -313,7 +313,7 @@ function render(){
 }
 function labels(){
   const s=STEPS[i],all=s.c.length&&s.c.every((c,k)=>ck[i+'_'+k]);
-  $('b-ok').textContent=i===0?'始める':(i===N-1?'おわり':'次へ');
+  $('b-ok').textContent='おわり';$('b-ok').classList.toggle('hidden',!s.sug);
 }
 function goPoint(k){p=k;zf=1;pan=[0,0];render()}
 function nextStep(){if(STEPS[i].snap)clearSnap();if(i<N-1){i++;p=0;zf=1;pan=[0,0];cur=null;render()}else finish()}

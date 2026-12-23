@@ -28,6 +28,8 @@ nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
 nav a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--ink);font-size:14px}
 section::after{content:"";display:block;clear:both}
 .art{float:right;width:96px;height:112px;margin:0 0 8px 12px;color:var(--ink)}.art svg{width:100%;height:100%}
+.pic{float:right;width:96px;height:96px;object-fit:contain;margin:0 0 8px 12px}
+.hero{display:grid;place-items:center;margin:8px 0 0}.hero img{width:min(56%,220px);height:auto}
 section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 18px 8px;margin:0 0 14px}
 dl{margin:0}
 dt{font-size:13px;color:var(--ac);font-weight:600;margin-top:8px}
@@ -40,10 +42,11 @@ ul{margin:0 0 8px;padding-left:1.2em}
 <main>
 <h1>デート前の身だしなみチェックリスト</h1>
 <p class="lead">人に会う前の5分で確かめたいところを、上から順に並べました。それぞれ「見るところ」「手で確かめる方法」「その場での直し方」をまとめています。駅や店の前など、会う直前でもスマホと指先だけで確かめられる方法にしています。</p>
+<div class="hero"><img src="../img/15183.svg" alt="" width="220" height="236"></div>
 <a class="cta" href="../">スマホのインカメで順番にチェックする</a>
 <nav><a href="#hair">髪・寝癖</a><a href="#back">後頭部・襟足</a><a href="#eyes">目元・目やに</a><a href="#nose">鼻・鼻毛</a><a href="#mouth">口元・ヒゲ</a><a href="#other">においと持ち物</a></nav>
 
-<section id="hair"><h2>髪・寝癖</h2><dl>
+<section id="hair"><img class="pic" src="../img/11962.svg" alt=""><h2>髪・寝癖</h2><dl>
 <dt>見るところ</dt><dd>頭のてっぺんとつむじ、耳の上、前髪の生え際。顔を左右にゆっくり向けると横の跳ねが見つかります。肩と襟のフケや抜け毛も見ます。</dd>
 <dt>手で確かめる</dt><dd>手のひらで頭のてっぺんから後ろへなでて、手に当たって浮く毛がないか。耳の上は指先でなでて、外へ跳ねていないか。</dd>
 <dt>直し方</dt><dd>跳ねは指先で根元から逆向きに押さえて、毛先をつまんで流れを整えます。ヘアバームを少し持っておくと、外でも直せます。</dd></dl></section>
@@ -53,7 +56,7 @@ ul{margin:0 0 8px;padding-left:1.2em}
 <dt>手で確かめる</dt><dd>後頭部を手のひら全体でなでて、へこんだところや立った束がないか。襟足は下から上へ指でなでて、長さとはねを確かめます。首の後ろを指でなでて、チクチクしないか。</dd>
 <dt>直し方</dt><dd>潰れたところは、指を根元に入れてくしゃっと持ち上げると、膨らみが戻ります。</dd></dl></section>
 
-<section id="eyes"><h2>目元・目やに</h2><dl>
+<section id="eyes"><img class="pic" src="../img/28679.svg" alt=""><h2>目元・目やに</h2><dl>
 <dt>見るところ</dt><dd>目頭と目尻の目やに、まつ毛や眉についたゴミ、眉の飛び出た毛。片目ずつ近づけて見ると見つけやすいです。</dd>
 <dt>手で確かめる</dt><dd>ティッシュ越しに、力の入りにくい薬指で目頭をそっと触り、ざらつきや固まりがないか。まつ毛の根元も軽くなでます。眉は指でなでて流れをそろえます。</dd>
 <dt>直し方</dt><dd>目やには、ティッシュの角で目頭から外へそっと拭くと取れます。こすらないのがコツです。</dd></dl></section>
@@ -63,12 +66,12 @@ ul{margin:0 0 8px;padding-left:1.2em}
 <dt>手で確かめる</dt><dd>鼻の下を指でなでて、毛先が触れないか。鼻の頭を指先で軽く触って、ベタつかないか。</dd>
 <dt>直し方</dt><dd>鼻毛は抜かずに、先の丸い鼻毛用ハサミかトリマーで、出ている分だけ切るのが安全です。テカリはあぶらとり紙で押さえます。</dd></dl></section>
 
-<section id="mouth"><h2>口元・ヒゲの剃り残し</h2><dl>
+<section id="mouth"><img class="pic" src="../img/28699.svg" alt=""><h2>口元・ヒゲの剃り残し</h2><dl>
 <dt>見るところ</dt><dd>口の端、鼻の下、あご、あごの下から首。あごを上げると剃り残しが見つかりやすいです。もみあげの長さが左右でそろっているか、唇が荒れていないかも見ます。</dd>
 <dt>手で確かめる</dt><dd>指の腹で、あご・あごの下・首・口の端を、毛の流れと逆向きになでます。ザラッとしたところが剃り残しです。歯の間は舌でなぞって、挟まっているものがないか。</dd>
 <dt>直し方</dt><dd>剃り残しは外では直しにくいので、出かける前にあごの下まで剃っておきます。気になる1本は、携帯用の小さなハサミかトリマーで。唇が乾いていれば、リップクリームを薄く塗ります。</dd></dl></section>
 
-<section id="other"><h2>においと持ち物</h2>
+<section id="other"><img class="pic" src="../img/11938.svg" alt=""><h2>においと持ち物</h2>
 <ul>
 <li><b>口のにおい：</b>自分では気づきにくいので、出る前に歯みがきかマウスウォッシュをして、ガムやタブレットを持っておきます。</li>
 <li><b>爪：</b>指の腹側から見て、白い部分がはみ出ていないか、爪の間に汚れがないか。</li>
@@ -81,7 +84,5 @@ ul{margin:0 0 8px;padding-left:1.2em}
 <a class="cta" href="../">インカメで順番にチェックする</a>
 <p class="note">このページは文字だけのページで、情報を集めることはありません。インカメを使うチェックも、映像と写真は端末の中で映すだけで、保存も送信もしません。<a href="/about-games/">プライバシーとクレジット</a></p>
 </main>
-<script src="../face-art.js"></script>
-<script>{for(const el of document.querySelectorAll('[data-art]'))el.innerHTML=window.faceArt?.(el.dataset.art)||''}</script>
 </body>
 </html>
