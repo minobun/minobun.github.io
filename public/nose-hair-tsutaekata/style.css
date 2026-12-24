@@ -131,3 +131,5 @@ html, body {
 .li-text { flex: 1; }
 .li-mark { min-width: 2.2em; text-align: right; color: var(--muted); font-weight: 700; }
 .li-mark.star { color: var(--accent); font-size: 1.1rem; }
+
+.home-link { color: var(--muted); font-size: .9rem; margin-top: 4px; }
