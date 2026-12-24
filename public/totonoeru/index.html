@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>整えるほど強くなる</title>
+  <meta name="claude:search" content="鼻毛を整えて7日間で自分を育てるブラウザゲーム。鏡の前で、はみ出た鼻毛をはさみで切るか毛抜きで抜くかを選んでタップする。切ると着実に強くなり、抜くと一気に強くなるが風邪ゲージがたまる。紺色の画面に、育つほど見た目が変わる似顔絵が並ぶ育成ゲーム。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- タイトル -->
+    <section id="screen-title" class="screen active">
+      <p class="series">鼻毛ゲームシリーズ</p>
+      <h1 class="title-text">整えるほど<br>強くなる</h1>
+      <p class="subtitle">鼻毛を整えて、7日でかっこいい大人へ</p>
+      <div class="title-faces">
+        <div id="title-before" class="mini-face"></div>
+        <div class="arrow">→</div>
+        <div id="title-after" class="mini-face"></div>
+      </div>
+      <div class="rules">
+        <div class="rule"><span class="tool-icon" data-icon="scissors"></span><div><b>はさみで切る</b><br>力 +2。じわじわ、でも確実。</div></div>
+        <div class="rule"><span class="tool-icon" data-icon="tweezers"></span><div><b>毛抜きで抜く</b><br>力 +4。でも風邪ゲージがたまる。</div></div>
+        <div class="rule"><span class="tool-icon" data-icon="left"></span><div><b>残した鼻毛</b><br>1本につき力 −3。そのまま街へ…</div></div>
+      </div>
+      <p class="pick-label">どんな大人になる？</p>
+      <div class="style-pick" id="style-pick">
+        <button class="style-btn active" data-style="fresh">さわやか</button>
+        <button class="style-btn" data-style="wild">ワイルド</button>
+        <button class="style-btn" data-style="smart">知的</button>
+      </div>
+      <button id="btn-start" class="btn btn-primary">1日目をはじめる</button>
+    </section>
+
+    <!-- 朝の始まり -->
+    <section id="screen-intro" class="screen">
+      <p class="day-label" id="intro-day">1日目</p>
+      <h2 class="intro-event" id="intro-event">いつもの通勤</h2>
+      <div id="intro-face" class="intro-face"></div>
+      <p class="intro-note" id="intro-note"></p>
+      <button id="btn-mirror" class="btn btn-primary">鏡の前へ</button>
+    </section>
+
+    <!-- 鏡の前 -->
+    <section id="screen-play" class="screen">
+      <div class="hud">
+        <div><span class="label">日</span><span id="hud-day" class="value">1/7</span></div>
+        <div><span class="label">力</span><span id="hud-power" class="value">0</span></div>
+        <div><span class="label">時間</span><span id="hud-time" class="value">10.0</span></div>
+      </div>
+      <div class="meter">
+        <div class="meter-head"><span id="hud-level">ぼんやり</span><span class="meter-sub">次のレベルまで</span></div>
+        <div class="bar"><div id="bar-level" class="bar-fill level"></div></div>
+      </div>
+      <div class="meter">
+        <div class="meter-head"><span>風邪ゲージ</span><span id="hud-cold-text" class="meter-sub">0%</span></div>
+        <div class="bar"><div id="bar-cold" class="bar-fill cold"></div></div>
+      </div>
+      <div class="mirror" id="mirror">
+        <svg id="mirror-svg" viewBox="50 76 100 82" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="鏡に映った鼻">
+          <g id="face-layer"></g>
+          <g id="hair-layer"></g>
+        </svg>
+        <div id="float-layer" class="float-layer"></div>
+        <div id="levelup" class="levelup"></div>
+      </div>
+      <p class="hint" id="hint">はみ出た鼻毛をタップ</p>
+      <div class="tools">
+        <button class="tool-btn active" data-tool="trim"><span class="tool-icon" data-icon="scissors"></span>切る</button>
+        <button class="tool-btn" data-tool="pull"><span class="tool-icon" data-icon="tweezers"></span>抜く</button>
+      </div>
+    </section>
+
+    <!-- 街を歩く -->
+    <section id="screen-town" class="screen">
+      <p class="day-label" id="town-day">1日目の結果</p>
+      <h2 class="town-title" id="town-title">今日の自分</h2>
+      <div id="town-face" class="town-face"></div>
+      <div id="town-bubbles" class="bubbles"></div>
+      <div id="town-summary" class="summary"></div>
+      <button id="btn-next" class="btn btn-primary">次の日へ</button>
+    </section>
+
+    <!-- 最終結果 -->
+    <section id="screen-final" class="screen">
+      <h2 class="score-title">7日間の成果</h2>
+      <div class="before-after">
+        <figure><div id="final-before" class="ba-face"></div><figcaption>1日目</figcaption></figure>
+        <figure><div id="final-after" class="ba-face"></div><figcaption>7日目</figcaption></figure>
+      </div>
+      <div class="final-rank" id="final-rank"></div>
+      <div class="final-power" id="final-power"></div>
+      <div class="summary" id="final-summary"></div>
+      <p class="final-message" id="final-message"></p>
+      <div class="score-actions">
+        <a id="btn-share" class="btn btn-tweet" href="#" target="_blank" rel="noopener">結果をシェア</a>
+        <button id="btn-retry-same" class="btn btn-secondary">同じ顔でもう一度</button>
+        <button id="btn-retry" class="btn btn-primary">新しい顔でもう一度</button>
+        <a class="btn btn-link" href="/nose-hair-inspector/">鼻毛検問官で、自分の鼻毛もチェック</a>
+        <a class="btn btn-link" href="/">みのむねっと トップへ</a>
+      </div>
+    </section>
+
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
