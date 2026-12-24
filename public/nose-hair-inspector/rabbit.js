@@ -1,6 +1,6 @@
 'use strict';
 // 腹巻きうさぎ（みのむねっとのプロフィール絵がモチーフ）の顔を描く。
-// 座標は鼻毛検問官と同じ考え方：幅160、頭の中心 x=80。鼻の下 y≈111 から鼻毛が出る。
+// 座標は鼻毛検問官と同じ考え方：幅160、頭の中心 x=80。鼻の下 y≈111 から鼻毛が出る。口は鼻にくっついた ω。
 (function (global) {
   const INK = '#1d1d1f';
   const FURS = ['#ffffff', '#ffffff', '#ffffff', '#fff6e6', '#f2f2f5', '#fff0f4', '#f5e6d3'];
@@ -15,12 +15,12 @@
     { base: '#9aa0a8', stripe: '#6c727a', style: 'plain' },
   ];
   const EYES = ['dot', 'dot', 'dot', 'shine', 'happy', 'sleepy', 'wink'];
-  const MOUTHS = ['tongue', 'tongue', 'omega', 'smile', 'o'];
+  const MOUTHS = ['tongue', 'tongue', 'tongue', 'omega', 'small', 'o'];
   const TUFTS = ['zig3', 'zig3', 'zig2', 'curl', 'none'];
   const EXTRAS = ['none', 'none', 'none', 'none', 'glasses', 'bow', 'bandaid'];
 
-  const NOSE_TIP = { x: 80, y: 111 };
-  const NOSTRIL = { L: { x: 77.5, y: 110.5 }, R: { x: 82.5, y: 110.5 } };
+  const NOSE_TIP = { x: 80, y: 111.5 };
+  const NOSTRIL = { L: { x: 78, y: 111 }, R: { x: 82, y: 111 } };
 
   function makeSpec(rnd) {
     rnd = rnd || Math.random;
@@ -70,7 +70,7 @@
   }
 
   function eyes(type) {
-    const y = 93, l = 63, r = 97;
+    const y = 97, l = 63, r = 97;
     const dot = (x, rad) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${INK}"/>`;
     const arc = (x) => `<path d="M${x - 5},${y + 1.5} Q${x},${y - 5} ${x + 5},${y + 1.5}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
     switch (type) {
@@ -85,28 +85,27 @@
   }
 
   function nose() {
-    return `<path d="M74.5,104.5 Q80,102.6 85.5,104.5 Q86.6,106.3 82.4,110.2 Q80,112.2 77.6,110.2 Q73.4,106.3 74.5,104.5 Z" fill="${INK}"/>`;
+    return `<ellipse cx="80" cy="108.2" rx="4.4" ry="3.7" fill="${INK}"/>`;
   }
 
   function mouth(type) {
-    const y = 126;
+    const w = `fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"`;
+    const omega = `<path d="M64,111.5 Q66.5,120.5 72,120 Q77.5,119.5 80,110 Q82.5,119.5 88,120 Q93.5,120.5 96,111.5" ${w}/>`;
     switch (type) {
-      case 'omega':
-        return `<path d="M67,${y - 1} Q73,${y + 8} 80,${y + 1} Q87,${y + 8} 93,${y - 1}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
-      case 'smile':
-        return `<path d="M69,${y} Q80,${y + 10} 91,${y}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
+      case 'omega': return omega;
+      case 'small':
+        return `<path d="M70,113 Q72.5,119 76,118.5 Q79,118 80,110 Q81,118 84,118.5 Q87.5,119 90,113" ${w}/>`;
       case 'o':
-        return `<ellipse cx="80" cy="${y + 3}" rx="4" ry="4.6" fill="#ff8fa6" stroke="${INK}" stroke-width="2.6"/>`;
+        return `<path d="M80,111 L80,114" ${w}/><ellipse cx="80" cy="118.5" rx="3.8" ry="4.3" fill="#ff8fa6" stroke="${INK}" stroke-width="2.5"/>`;
       default: // tongue：プロフィール絵と同じ ω に舌
-        return `<path d="M75.5,${y + 4} Q80,${y + 15} 84.5,${y + 4}" fill="#ff8fa6" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M67,${y - 1} Q73,${y + 8} 80,${y + 1} Q87,${y + 8} 93,${y - 1}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+        return `<path d="M75,118.2 Q76.5,129.5 81,129.5 Q85.5,129.5 86.8,118" fill="#ff8fa6" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>` + omega;
     }
   }
 
   function extra(type) {
     switch (type) {
       case 'glasses':
-        return `<circle cx="63" cy="93" r="10" fill="none" stroke="${INK}" stroke-width="2.4"/><circle cx="97" cy="93" r="10" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M73,92 Q80,88 87,92" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
+        return `<circle cx="63" cy="97" r="10" fill="none" stroke="${INK}" stroke-width="2.4"/><circle cx="97" cy="97" r="10" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M73,96 Q80,92 87,96" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
       case 'bow':
         return `<g transform="translate(116,58) rotate(18)"><path d="M0,0 L-11,-7 L-11,7 Z M0,0 L11,-7 L11,7 Z" fill="#e2574c" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><circle r="3.2" fill="#e2574c" stroke="${INK}" stroke-width="2"/></g>`;
       case 'bandaid':
@@ -116,7 +115,7 @@
   }
 
   function blush() {
-    return `<ellipse cx="51" cy="110" rx="7.5" ry="4.2" fill="#ff8fa6" opacity="0.45"/><ellipse cx="109" cy="110" rx="7.5" ry="4.2" fill="#ff8fa6" opacity="0.45"/>`;
+    return `<ellipse cx="50" cy="111" rx="7.5" ry="4.2" fill="#ff8fa6" opacity="0.45"/><ellipse cx="110" cy="111" rx="7.5" ry="4.2" fill="#ff8fa6" opacity="0.45"/>`;
   }
 
   // 顔の部品だけ（体は belly で別に描く）
@@ -124,20 +123,20 @@
     return head(s) + (s.blush ? blush() : '') + eyes(s.eye) + nose() + mouth(s.mouth) + extra(s.extra);
   }
 
-  // 鼻毛検問官の難易度に合わせた鼻毛。鼻の下から口の上までのすき間に垂れる。
+  // 鼻毛検問官の難易度に合わせた鼻毛。鼻から口の上に垂れる。
   function noseHair(difficulty, rnd, boost) {
     rnd = rnd || Math.random;
     boost = boost || 1; // 小さく描くときは太く・長くする
     const r = (a, b) => a + rnd() * (b - a);
     let w, len, op, count;
-    if (difficulty === 'obvious') { w = r(2.2, 2.9); len = r(10, 13); op = r(0.9, 1); count = rnd() < 0.5 ? 3 : 2; }
-    else if (difficulty === 'subtle') { w = r(1.3, 1.8); len = r(6.5, 9); op = r(0.75, 0.9); count = rnd() < 0.5 ? 2 : 1; }
-    else { w = r(0.8, 1.1); len = r(4, 6); op = r(0.5, 0.7); count = 1; }
-    w *= boost; len = Math.min(len * Math.sqrt(boost), 14);
+    if (difficulty === 'obvious') { w = r(2.6, 3.2); len = r(17, 20); op = r(0.92, 1); count = rnd() < 0.5 ? 3 : 2; }
+    else if (difficulty === 'subtle') { w = r(1.5, 1.9); len = r(14, 16); op = r(0.85, 0.95); count = rnd() < 0.5 ? 2 : 1; }
+    else { w = r(1.0, 1.25); len = r(12.5, 14); op = r(0.65, 0.8); count = 1; }
+    w *= boost; len = Math.min(len * Math.sqrt(boost), 20);
     const sides = count === 1 ? [rnd() < 0.5 ? 'L' : 'R'] : count === 2 ? ['L', 'R'] : ['L', 'R', rnd() < 0.5 ? 'L' : 'R'];
     return sides.map((side, i) => {
       const n = NOSTRIL[side];
-      const deg = side === 'L' ? r(100, 128) : r(52, 80);
+      const deg = side === 'L' ? r(110, 122) : r(58, 70);
       const rad = deg * Math.PI / 180;
       const sx = n.x + (i === 2 ? (side === 'L' ? -1.2 : 1.2) : 0), sy = n.y;
       const ex = sx + Math.cos(rad) * len, ey = sy + Math.sin(rad) * len;
