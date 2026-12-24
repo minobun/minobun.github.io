@@ -10,6 +10,7 @@ export default function Home() {
                 tag: "list",
                 title: "最近の更新",
                 contents: [
+                    { text: "2026-12-24 「鼻毛、どう伝える？」を公開しました。", href: "/nose-hair-tsutaekata/" },
                     { text: "2026-12-24 「整えるほど強くなる」を公開しました。", href: "/totonoeru/" },
                     { text: "2026-12-24 「会う前の5分チェック」を公開しました。", href: "/date-check/" },
                     { text: "2026-12-24 「鼻毛まちがい探し」を公開しました。", href: "/nose-hair-spot/" },

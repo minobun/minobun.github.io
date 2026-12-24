@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鼻毛、どう伝える？</title>
+  <meta name="description" content="鼻毛が出ている相手に、どう一言かけるか。言い方で点が変わる、100場面の伝え方ゲーム。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- タイトル -->
+    <section id="screen-title" class="screen active">
+      <p class="series">鼻毛ゲームシリーズ</p>
+      <h1 class="title-text">鼻毛、<br>どう伝える？</h1>
+      <p class="subtitle">相手の鼻毛が出てるぞ！<br>傷つけずに気づかせる一言を考えよう。</p>
+      <div class="demo-face" id="title-face"></div>
+      <div class="rules card">
+        <div class="rule-row"><span class="rule-say">「鼻毛出てるよ」</span><span class="pts bad">-100点</span></div>
+        <div class="rule-row"><span class="rule-say">「いつものかっこよさがなんか足りてないな」</span><span class="pts good">50点</span></div>
+        <p class="rule-note">場面ごとにパーフェクトな言い方があります。相手や場所で正解が変わります。</p>
+      </div>
+      <p class="progress" id="perfect-progress"></p>
+      <button id="btn-start" class="btn btn-primary">10場面に挑戦</button>
+      <button id="btn-list" class="btn btn-ghost">場面を選ぶ（全100場面）</button>
+      <a class="home-link" href="/">みのむねっと トップへ</a>
+    </section>
+
+    <!-- 場面 -->
+    <section id="screen-scene" class="screen">
+      <div class="hud">
+        <span id="hud-count">1 / 10</span>
+        <span>合計 <b id="hud-score">0</b>点</span>
+      </div>
+      <div class="scene-card card">
+        <div class="scene-head">
+          <span class="scene-no" id="scene-no"></span>
+          <span class="scene-who" id="scene-who"></span>
+        </div>
+        <p class="scene-tags" id="scene-tags"></p>
+        <p class="scene-sit" id="scene-sit"></p>
+      </div>
+      <div class="alert" id="scene-alert"></div>
+      <div class="face-wrap" id="scene-face"></div>
+      <div class="comment-box">
+        <label for="line-input" class="comment-label">なんて声をかける？</label>
+        <textarea id="line-input" rows="2" maxlength="80" placeholder="ここに一言を入力" autocomplete="off"></textarea>
+        <div class="comment-actions">
+          <button id="btn-silent" class="btn btn-ghost btn-small">あえて言わない</button>
+          <button id="btn-say" class="btn btn-primary btn-small" disabled>言う</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 結果 -->
+    <section id="screen-result" class="screen">
+      <p class="res-said" id="res-said"></p>
+      <div class="face-wrap" id="res-face"></div>
+      <p class="res-reaction" id="res-reaction"></p>
+      <div class="res-score" id="res-score"></div>
+      <ul class="res-notes" id="res-notes"></ul>
+      <div class="perfect-card card">
+        <p class="perfect-label">この場面のパーフェクトな言い方</p>
+        <p class="perfect-line" id="res-perfect"></p>
+      </div>
+      <button id="btn-next" class="btn btn-primary">次の場面へ</button>
+    </section>
+
+    <!-- 最終結果 -->
+    <section id="screen-final" class="screen">
+      <h2 class="final-title">おつかれさま！</h2>
+      <div class="face-wrap" id="final-face"></div>
+      <div class="final-rank" id="final-rank"></div>
+      <div class="final-score" id="final-score"></div>
+      <p class="final-sub" id="final-sub"></p>
+      <p class="final-comment" id="final-comment"></p>
+      <p class="final-msg">鼻毛は、抜くより切るのが安全。<br>整えて、かっこよくいこうぜ。</p>
+      <button id="btn-share" class="btn btn-tweet">結果をシェア</button>
+      <button id="btn-retry" class="btn btn-primary">もう一度</button>
+      <button id="btn-home" class="btn btn-ghost">タイトルへ</button>
+      <a class="home-link" href="/">みのむねっと トップへ</a>
+    </section>
+
+    <!-- 場面一覧 -->
+    <section id="screen-list" class="screen">
+      <div class="list-head">
+        <button id="btn-list-back" class="btn btn-ghost btn-small">← 戻る</button>
+        <h2>場面を選ぶ</h2>
+      </div>
+      <p class="list-note">★はパーフェクト達成。数字はその場面の最高点です。</p>
+      <ul class="scene-list" id="scene-list"></ul>
+    </section>
+
+  </div>
+  <script src="scenes.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
