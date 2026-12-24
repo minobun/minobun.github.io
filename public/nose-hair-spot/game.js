@@ -9,20 +9,8 @@ const MISS_PENALTY = 2;                 // 秒
 const POINTS_PER_FIND = 10;
 const MIN_HIT_PX = 34;                 // 当たり判定の最小半径（画面上のpx）
 
-const SKIN_COLORS = ['#FDDBB4', '#F5C5A3', '#E8A87C', '#C68642', '#8D5524', '#FFCBA4'];
-const HAIR_COLORS = ['#2c1810', '#4a3728', '#8B6914', '#1a1a1a', '#c8a96e', '#6b4c11'];
-const IRIS_COLORS = ['#5a3e28', '#2e5d9f', '#2d7a2d', '#1a1a1a'];
-const EYE_TYPES = ['normal', 'narrow', 'sleepy', 'sharp'];
-const EYEBROW_TYPES = ['normal', 'thick', 'arched'];
-const HAIR_TYPES = ['short', 'long', 'bald', 'curly', 'pompadour'];
-const MOUTH_TYPES = ['smile', 'neutral', 'frown'];
-const SUIT_COLORS = ['#22314f', '#2b2b2b', '#4b4f58', '#3b2a20', '#1f3b3a'];
-const CASUAL_COLORS = ['#c0392b', '#2980b9', '#27ae60', '#8e44ad', '#f39c12', '#7f8c8d', '#16a085', '#d35400'];
-const TIE_COLORS = ['#c0392b', '#2471a3', '#7d3c98', '#d4ac0d', '#196f3d'];
-
-// 顔の中の位置（鼻毛検問官と同じ顔の座標系: 160x180）
-const FACE = { cx: 80, cy: 95, fw: 70, fh: 80 };
-const NOSTRIL = { L: { x: 70, y: 111 }, R: { x: 90, y: 111 } };
+// 鼻の穴の位置（腹巻きうさぎ ../rabbit/rabbit.js の座標: 幅160）
+const NOSTRIL = Rabbit.NOSTRIL;
 
 // 見つけたときの一言
 const HIT_WORDS_FIRST = ['…鼻毛！？'];
@@ -91,28 +79,37 @@ const TIERS = [
   },
 ];
 
-// ===== 顔と体の部品（鼻毛検問官の generateCharacter をもとに、
-//        2枚の絵で同じ顔を描けるよう「設計図」と「描画」に分けた） =====
+// ===== 顔と体の部品（顔は腹巻きうさぎ。2枚の絵で同じ顔を描けるよう「設計図」と「描画」に分けた） =====
+// 場面の服装は腹巻きの色で出す
+const OUTFIT_BELLY = {
+  suit: [
+    { base: '#2f4f7f', stripe: '#1c3256', style: 'v' },
+    { base: '#3b3f48', stripe: '#24272d', style: 'v' },
+    { base: '#5a5f6a', stripe: '#3c4049', style: 'plain' },
+  ],
+  formal: [
+    { base: '#ffffff', stripe: Rabbit.INK, style: 'v' },
+    { base: '#f7f2e8', stripe: '#c9b98f', style: 'plain' },
+  ],
+  casual: [
+    { base: '#e2574c', stripe: '#a8322a', style: 'v' },
+    { base: '#f0b93a', stripe: '#c48d14', style: 'h' },
+    { base: '#62a87c', stripe: '#3f7d57', style: 'h' },
+    { base: '#f4a6bd', stripe: '#e07595', style: 'v' },
+    { base: '#ffffff', stripe: Rabbit.INK, style: 'v' },
+  ],
+};
+
 function makePersonSpec(outfit) {
   let clothes;
   if (outfit === 'suit') clothes = 'suit';
   else if (outfit === 'formal') clothes = 'formal';
   else if (outfit === 'casual') clothes = 'casual';
   else clothes = rng() < 0.5 ? 'suit' : 'casual';
-  return {
-    skin: pick(SKIN_COLORS),
-    eye: pick(EYE_TYPES),
-    iris: pick(IRIS_COLORS),
-    brow: pick(EYEBROW_TYPES),
-    hair: pick(HAIR_TYPES),
-    hairColor: pick(HAIR_COLORS),
-    mouth: pick(MOUTH_TYPES),
-    glasses: rng() < 0.2 ? pick(['#333', '#884400', '#1a3a6b', '#222']) : null,
-    beard: rng() < 0.15,
-    clothes,
-    clothesColor: clothes === 'casual' ? pick(CASUAL_COLORS) : pick(SUIT_COLORS),
-    tie: clothes === 'formal' ? '#f2f2f2' : pick(TIE_COLORS),
-  };
+  const spec = Rabbit.makeSpec(rng);
+  spec.belly = pick(OUTFIT_BELLY[clothes]);
+  spec.clothes = clothes;
+  return spec;
 }
 
 // 1つの鼻の穴から出る鼻毛の束。s は絵の中での大きさ。
@@ -121,11 +118,11 @@ function makeStrands(side, hair, s) {
   const count = randInt(hair.count[0], hair.count[1]);
   const strands = [];
   for (let i = 0; i < count; i++) {
-    const len = Math.min(rand(hair.len[0], hair.len[1]) / s, 18);
+    const len = Math.max(13, Math.min(rand(hair.len[0], hair.len[1]) / s, 20));
     const w = rand(hair.w[0], hair.w[1]) / s;
-    const deg = side === 'L' ? rand(95, 135) : rand(45, 85);
+    const deg = side === 'L' ? rand(105, 128) : rand(52, 75);
     const rad = deg * Math.PI / 180;
-    const sx = n.x + rand(-3.5, 3.5), sy = n.y - 1;
+    const sx = n.x + rand(-1.5, 1.5), sy = n.y - 0.5;
     const c1x = sx + Math.cos(rad) * len * 0.5 + rand(-2, 2);
     const c1y = sy + Math.sin(rad) * len * 0.5;
     const ex = sx + Math.cos(rad) * len + rand(-1.5, 1.5);
@@ -141,124 +138,13 @@ function strandsSVG(strands) {
   ).join('');
 }
 
-function renderHair(p) {
-  const { cx, cy, fw, fh } = FACE;
-  const top = cy - fh;
-  const c = p.hairColor;
-  switch (p.hair) {
-    case 'bald':
-      return `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw - 5}" ry="18" fill="${p.skin}"/>`;
-    case 'long':
-      return `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw}" ry="22" fill="${c}"/>
-        <rect x="${cx - fw}" y="${top + 15}" width="15" height="${fh + 20}" rx="8" fill="${c}"/>
-        <rect x="${cx + fw - 15}" y="${top + 15}" width="15" height="${fh + 20}" rx="8" fill="${c}"/>`;
-    case 'curly': {
-      let s = `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw}" ry="22" fill="${c}"/>`;
-      for (let i = 0; i < 5; i++) s += `<circle cx="${cx - fw + 15 + i * 28}" cy="${top - 2}" r="11" fill="${c}"/>`;
-      return s;
-    }
-    case 'pompadour':
-      return `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw}" ry="22" fill="${c}"/>
-        <ellipse cx="${cx}" cy="${top - 14}" rx="${fw - 20}" ry="14" fill="${c}"/>`;
-    default:
-      return `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw}" ry="22" fill="${c}"/>`;
-  }
-}
-
-function renderEyes(p) {
-  const { cx, cy } = FACE;
-  const y = cy - 18, l = cx - 22, r = cx + 22;
-  const eye = (x) => {
-    switch (p.eye) {
-      case 'narrow':
-        return `<ellipse cx="${x}" cy="${y}" rx="10" ry="4" fill="#fff" stroke="#33333344"/><ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="${p.iris}"/>`;
-      case 'sleepy':
-        return `<ellipse cx="${x}" cy="${y}" rx="10" ry="7" fill="#fff" stroke="#33333344"/><ellipse cx="${x}" cy="${y + 1}" rx="7" ry="5" fill="${p.iris}"/><rect x="${x - 11}" y="${y - 7}" width="22" height="10" fill="${p.skin}" rx="2"/>`;
-      case 'sharp':
-        return `<ellipse cx="${x}" cy="${y}" rx="10" ry="7" fill="#fff" stroke="#33333344"/><ellipse cx="${x}" cy="${y}" rx="6" ry="6" fill="${p.iris}"/><line x1="${x - 12}" y1="${y - 5}" x2="${x + 12}" y2="${y - 4}" stroke="#333" stroke-width="1.5"/>`;
-      default:
-        return `<ellipse cx="${x}" cy="${y}" rx="10" ry="7" fill="#fff" stroke="#33333344"/><ellipse cx="${x}" cy="${y}" rx="6" ry="6" fill="${p.iris}"/><circle cx="${x + 2}" cy="${y - 2}" r="2" fill="#fff"/>`;
-    }
-  };
-  return eye(l) + eye(r);
-}
-
-function renderBrows(p) {
-  const { cx, cy } = FACE;
-  const y = cy - 30, l = cx - 22, r = cx + 22;
-  const brow = (x) => {
-    switch (p.brow) {
-      case 'thick':
-        return `<rect x="${x - 12}" y="${y - 3}" width="24" height="6" rx="3" fill="#2c1810"/>`;
-      case 'arched':
-        return `<path d="M${x - 12},${y + 2} Q${x},${y - 8} ${x + 12},${y + 2}" fill="none" stroke="#2c1810" stroke-width="3.5" stroke-linecap="round"/>`;
-      default:
-        return `<path d="M${x - 12},${y} Q${x},${y - 4} ${x + 12},${y}" fill="none" stroke="#2c1810" stroke-width="3" stroke-linecap="round"/>`;
-    }
-  };
-  return brow(l) + brow(r);
-}
-
-function renderNose() {
-  const { cx, cy } = FACE;
-  const ny = cy + 8;
-  return `<path d="M${cx - 10},${ny - 10} Q${cx - 14},${ny + 4} ${cx - 10},${ny + 8} Q${cx},${ny + 14} ${cx + 10},${ny + 8} Q${cx + 14},${ny + 4} ${cx + 10},${ny - 10}" fill="none" stroke="#00000033" stroke-width="1.5" stroke-linecap="round"/>
-    <ellipse cx="${cx - 10}" cy="${ny + 8}" rx="6" ry="5" fill="#0000001c"/>
-    <ellipse cx="${cx + 10}" cy="${ny + 8}" rx="6" ry="5" fill="#0000001c"/>`;
-}
-
-function renderMouth(type) {
-  const { cx, cy, fh } = FACE;
-  const y = cy + fh * 0.45;
-  if (type === 'frown') return `<path d="M${cx - 18},${y - 4} Q${cx},${y + 6} ${cx + 18},${y - 4}" fill="none" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>`;
-  if (type === 'neutral') return `<line x1="${cx - 15}" y1="${y}" x2="${cx + 15}" y2="${y}" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>`;
-  return `<path d="M${cx - 18},${y - 4} Q${cx},${y + 12} ${cx + 18},${y - 4}" fill="none" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>`;
-}
-
-function renderBeard() {
-  const { cx, cy, fh } = FACE;
-  const by = cy + fh * 0.25;
-  return `<ellipse cx="${cx}" cy="${by + 17}" rx="30" ry="20" fill="#2c181066"/>`;
-}
-
-function renderGlasses(color) {
-  const { cx, cy, fw } = FACE;
-  const y = cy - 18, l = cx - 22, r = cx + 22;
-  return `<circle cx="${l}" cy="${y}" r="13" fill="none" stroke="${color}" stroke-width="2.5"/>
-    <circle cx="${r}" cy="${y}" r="13" fill="none" stroke="${color}" stroke-width="2.5"/>
-    <line x1="${l + 13}" y1="${y}" x2="${r - 13}" y2="${y}" stroke="${color}" stroke-width="2"/>
-    <line x1="${l - 13}" y1="${y - 2}" x2="${l - fw + 12}" y2="${y - 6}" stroke="${color}" stroke-width="2"/>
-    <line x1="${r + 13}" y1="${y - 2}" x2="${r + fw - 12}" y2="${y - 6}" stroke="${color}" stroke-width="2"/>`;
-}
-
-function renderBody(p) {
-  const c = p.clothesColor;
-  let s = `<rect x="64" y="160" width="32" height="30" fill="${p.skin}"/>`;
-  s += `<path d="M6,280 Q8,196 48,184 L112,184 Q152,196 154,280 Z" fill="${c}"/>`;
-  if (p.clothes === 'casual') {
-    s += `<path d="M62,184 Q80,200 98,184" fill="${p.skin}" stroke="#00000022"/>`;
-  } else {
-    s += `<polygon points="62,184 98,184 80,222" fill="#fff"/>`;
-    s += `<polygon points="76,188 84,188 87,226 80,234 73,226" fill="${p.tie}"/>`;
-    s += `<path d="M62,184 L80,222 L70,250 M98,184 L80,222 L90,250" fill="none" stroke="#00000033" stroke-width="2"/>`;
-  }
-  return s;
-}
-
-// 1人分（体＋顔）。hairParts は [{ id, strands, cls }]
+// 1人分（腹巻き＋顔）。hairParts は [{ id, strands, cls }]
 function renderPerson(p, hairParts, opts = {}) {
-  let s = renderBody(p);
-  s += renderHair(p);
-  s += `<ellipse cx="${FACE.cx}" cy="${FACE.cy}" rx="${FACE.fw}" ry="${FACE.fh}" fill="${p.skin}" stroke="#00000022"/>`;
-  s += renderBrows(p);
-  s += renderEyes(p);
-  s += renderNose();
-  s += renderMouth(opts.mouth || p.mouth);
-  if (p.beard) s += renderBeard();
+  let s = Rabbit.belly(p, 280);
+  s += Rabbit.face(opts.mouth ? { ...p, mouth: opts.mouth } : p);
   for (const h of hairParts) {
     s += `<g class="nosehair${h.cls ? ' ' + h.cls : ''}"${h.id ? ` data-diff="${h.id}"` : ''}>${strandsSVG(h.strands)}</g>`;
   }
-  if (p.glasses) s += renderGlasses(p.glasses);
   return s;
 }
 
@@ -376,10 +262,10 @@ function buildStage(tierIndex) {
 
 function buildMirrorStage() {
   const spec = makePersonSpec('casual');
-  spec.mouth = 'neutral';
+  spec.mouth = 'omega';
   const per = { x: 100, y: 22, s: 1, spec };
   const side = rng() < 0.5 ? 'L' : 'R';
-  const strands = makeStrands(side, { w: [1.2, 1.5], len: [10, 13], count: [3, 3] }, 1);
+  const strands = makeStrands(side, { w: [1.4, 1.8], len: [15, 18], count: [3, 3] }, 1);
   const tipY = Math.max(...strands.map(t => t.ey));
   const n = NOSTRIL[side];
   return {
@@ -658,7 +544,7 @@ function timeUp() {
 }
 
 function groomedFaceSVG(spec, width) {
-  return `<svg viewBox="0 0 160 200" width="${width}" xmlns="http://www.w3.org/2000/svg">${renderPerson(spec, [], { mouth: 'smile' })}<text x="122" y="40" font-size="28">✨</text></svg>`;
+  return `<svg viewBox="0 0 160 200" width="${width}" xmlns="http://www.w3.org/2000/svg">${renderPerson(spec, [], { mouth: 'tongue' })}${Rabbit.sparkle(146, 34, 9)}${Rabbit.sparkle(18, 60, 6)}</svg>`;
 }
 
 function finishStage(cleared) {

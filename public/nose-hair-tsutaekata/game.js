@@ -3,11 +3,6 @@
 // ===== 定数 =====
 const ROUND_SIZE = 10;
 const STORE_KEY = 'nosehair-tsutaekata-v1';
-const SKIN_COLORS = ['#FDDBB4', '#F5C5A3', '#E8A87C', '#C68642', '#8D5524', '#FFCBA4'];
-const EYE_TYPES = ['normal', 'narrow', 'sleepy', 'sharp'];
-const EYEBROW_TYPES = ['normal', 'thick', 'arched'];
-const HAIR_TYPES = ['short', 'long', 'bald', 'curly', 'pompadour'];
-const HAIR_COLORS = ['#2c1810', '#4a3728', '#8B6914', '#1a1a1a', '#c8a96e', '#6b4c11'];
 
 // ===== シード付き乱数（同じ場面はいつも同じ顔） =====
 function makeRng(seed) {
@@ -20,133 +15,47 @@ function makeRng(seed) {
   };
 }
 
-// ===== 顔の描画（鼻毛検問官の generateCharacter を流用） =====
+// ===== 顔の描画（腹巻きうさぎ ../rabbit/rabbit.js） =====
 function buildFace(seed) {
   const r = makeRng(seed + 7);
-  const pick = arr => arr[Math.floor(r() * arr.length)];
-  return {
-    skin: pick(SKIN_COLORS), eye: pick(EYE_TYPES), brow: pick(EYEBROW_TYPES),
-    hair: pick(HAIR_TYPES), hairColor: pick(HAIR_COLORS),
-    iris: pick(['#5a3e28', '#2e5d9f', '#2d7a2d', '#1a1a1a']),
-    glasses: r() < 0.2, glassColor: pick(['#333', '#884400', '#1a3a6b', '#222']),
-    beard: r() < 0.15,
-    hairs: [0, 1, 2].map(() => ({ a: 200 + r() * 60, b: 280 + r() * 60, j: r() })),
+  const spec = Rabbit.makeSpec(r);
+  // 鼻毛の向き（場面ごとにいつも同じ）
+  spec.hairs = [0, 1, 2].map(() => ({ a: r(), j: r() }));
+  return spec;
+}
+
+// 場面ごとに同じ形の鼻毛（3本、口の下に毛先がはみ出る）
+function noseHairSvg(f) {
+  const N = Rabbit.NOSTRIL, len = 17, col = 'rgba(29,29,31,0.95)';
+  const one = (p, deg, j) => {
+    const rad = deg * Math.PI / 180;
+    const ex = p.x + Math.cos(rad) * len, ey = p.y + Math.sin(rad) * len;
+    const qx = p.x + Math.cos(rad) * len * 0.5 + (j - 0.5) * 4, qy = p.y + Math.sin(rad) * len * 0.5;
+    return `<path d="M${p.x},${p.y} Q${qx.toFixed(1)},${qy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.7" stroke-linecap="round"/>`;
   };
+  return one(N.L, 108 + f.hairs[0].a * 16, f.hairs[0].j)
+    + one({ x: N.L.x - 1, y: N.L.y + 0.5 }, 112 + f.hairs[1].a * 12, f.hairs[1].j)
+    + one(N.R, 56 + f.hairs[2].a * 16, f.hairs[2].j);
 }
 
 // mood: 'neutral' | 'shock' | 'confused' | 'look' | 'happy'
+const MOODS = {
+  shock: { eye: 'shock', mouth: 'o', blush: '#e74c3c' },
+  confused: { eye: 'dot', mouth: 'wavy' },
+  look: { eye: 'look', mouth: 'small' },
+  happy: { eye: 'happy', mouth: 'tongue', blush: true },
+};
+
 function renderFace(f, { noseHair = true, mood = 'neutral', size = 180 } = {}) {
-  const W = 160, H = 180, cx = 80, cy = 95, fw = 70, fh = 80;
-  let svg = `<svg width="${size}" height="${size * H / W}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-  svg += hairSvg(f, cx, cy, fw, fh);
-  svg += `<ellipse cx="${cx}" cy="${cy}" rx="${fw}" ry="${fh}" fill="${f.skin}" stroke="#00000022" stroke-width="1"/>`;
-  svg += browSvg(f.brow, cx, cy, mood);
-  svg += eyeSvg(f, cx, cy, mood);
-  svg += noseSvg(cx, cy);
-  if (noseHair) svg += noseHairSvg(f, cx, cy);
-  if (mood === 'shock') {
-    svg += `<ellipse cx="${cx - 42}" cy="${cy + 12}" rx="12" ry="7" fill="#ff5a5a55"/><ellipse cx="${cx + 42}" cy="${cy + 12}" rx="12" ry="7" fill="#ff5a5a55"/>`;
-  }
-  if (mood === 'happy') {
-    svg += `<ellipse cx="${cx - 42}" cy="${cy + 12}" rx="10" ry="6" fill="#ff9a9a40"/><ellipse cx="${cx + 42}" cy="${cy + 12}" rx="10" ry="6" fill="#ff9a9a40"/>`;
-  }
-  svg += mouthSvg(cx, cy, fh, mood);
-  if (f.beard) {
-    const by = cy + fh * 0.25;
-    svg += `<ellipse cx="${cx}" cy="${by + 15}" rx="30" ry="22" fill="#2c181066"/>`;
-  }
-  if (f.glasses) svg += glassesSvg(f, cx, cy, fw);
-  if (mood === 'shock') svg += `<path d="M${cx + 52},${cy - 60} q6,10 0,16 q-6,-6 0,-16z" fill="#7ec8ff"/>`;
-  if (mood === 'happy' && !noseHair) svg += sparkle(cx + 55, cy - 55) + sparkle(cx - 58, cy - 40);
+  const spec = { ...f, ...(MOODS[mood] || {}) };
+  let svg = `<svg width="${size}" height="${Math.round(size * 200 / 160)}" viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg">`;
+  svg += Rabbit.belly(spec, 196) + Rabbit.face(spec);
+  if (noseHair) svg += noseHairSvg(spec);
+  if (mood === 'shock') svg += Rabbit.sweat(138, 54);
+  if (mood === 'confused') svg += `<text x="128" y="58" font-size="26" font-weight="bold" fill="#ffe066">?</text>`;
+  if (mood === 'happy' && !noseHair) svg += Rabbit.sparkle(146, 36, 9) + Rabbit.sparkle(16, 58, 7);
   svg += '</svg>';
   return svg;
-}
-
-function sparkle(x, y) {
-  return `<path d="M${x},${y - 8} L${x + 2},${y - 2} L${x + 8},${y} L${x + 2},${y + 2} L${x},${y + 8} L${x - 2},${y + 2} L${x - 8},${y} L${x - 2},${y - 2}Z" fill="#ffe066"/>`;
-}
-
-function hairSvg(f, cx, cy, fw, fh) {
-  const top = cy - fh, c = f.hairColor;
-  switch (f.hair) {
-    case 'bald': return `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw - 5}" ry="18" fill="${f.skin}"/>`;
-    case 'long': return `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw}" ry="22" fill="${c}"/>
-      <rect x="${cx - fw}" y="${top + 15}" width="15" height="${fh + 20}" rx="8" fill="${c}"/>
-      <rect x="${cx + fw - 15}" y="${top + 15}" width="15" height="${fh + 20}" rx="8" fill="${c}"/>`;
-    case 'curly': {
-      let s = `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw}" ry="22" fill="${c}"/>`;
-      for (let i = 0; i < 5; i++) s += `<circle cx="${cx - fw + 15 + i * 14}" cy="${top - 2}" r="9" fill="${c}"/>`;
-      return s;
-    }
-    case 'pompadour': return `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw}" ry="22" fill="${c}"/>
-      <ellipse cx="${cx}" cy="${top - 14}" rx="${fw - 20}" ry="14" fill="${c}"/>`;
-    default: return `<ellipse cx="${cx}" cy="${top + 5}" rx="${fw}" ry="22" fill="${c}"/>`;
-  }
-}
-
-function eyeSvg(f, cx, cy, mood) {
-  const y = cy - 18, lx = cx - 22, rx = cx + 22;
-  if (mood === 'happy') {
-    return [lx, rx].map(x => `<path d="M${x - 10},${y + 2} Q${x},${y - 8} ${x + 10},${y + 2}" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/>`).join('');
-  }
-  if (mood === 'shock') {
-    return [lx, rx].map(x => `<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#33333355"/><circle cx="${x}" cy="${y}" r="3" fill="${f.iris}"/>`).join('');
-  }
-  const look = mood === 'look' ? 4 : 0;
-  const ry = f.eye === 'narrow' ? 4 : 7;
-  return [lx, rx].map(x => `<ellipse cx="${x}" cy="${y}" rx="10" ry="${ry}" fill="#fff" stroke="#33333344"/>
-    <ellipse cx="${x}" cy="${y + look}" rx="${f.eye === 'narrow' ? 5 : 6}" ry="${f.eye === 'narrow' ? 3 : 6}" fill="${f.iris}"/>
-    ${f.eye === 'sleepy' ? `<rect x="${x - 11}" y="${y - 7}" width="22" height="8" fill="${f.skin}" rx="2"/>` : ''}`).join('');
-}
-
-function browSvg(type, cx, cy, mood) {
-  const y = cy - 30;
-  const tilt = mood === 'confused' ? 4 : mood === 'shock' ? -4 : 0;
-  const w = type === 'thick' ? 5 : 3;
-  return [[cx - 22, tilt], [cx + 22, -tilt]].map(([x, t]) =>
-    `<path d="M${x - 12},${y + t} Q${x},${y - (type === 'arched' ? 8 : 4)} ${x + 12},${y - t}" fill="none" stroke="#2c1810" stroke-width="${w}" stroke-linecap="round"/>`).join('');
-}
-
-function noseSvg(cx, cy) {
-  const ny = cy + 8;
-  return `<path d="M${cx - 10},${ny - 10} Q${cx - 14},${ny + 4} ${cx - 10},${ny + 8} Q${cx},${ny + 14} ${cx + 10},${ny + 8} Q${cx + 14},${ny + 4} ${cx + 10},${ny - 10}" fill="none" stroke="#00000033" stroke-width="1.5" stroke-linecap="round"/>
-    <ellipse cx="${cx - 10}" cy="${ny + 8}" rx="6" ry="5" fill="#00000015"/>
-    <ellipse cx="${cx + 10}" cy="${ny + 8}" rx="6" ry="5" fill="#00000015"/>`;
-}
-
-function noseHairSvg(f, cx, cy) {
-  const ny = cy + 8, len = 14, col = 'rgba(30,15,5,0.95)';
-  let s = '';
-  const one = (x, y, deg, j) => {
-    const rad = deg * Math.PI / 180;
-    const ex = x + Math.cos(rad) * len, ey = y + Math.sin(rad) * len;
-    const qx = x + Math.cos(rad) * len * 0.4 + (j - 0.5) * 6, qy = y + Math.sin(rad) * len * 0.4;
-    return `<path d="M${x},${y} Q${qx},${qy} ${ex},${ey}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`;
-  };
-  s += one(cx - 10, ny + 8, 180 - f.hairs[0].a + 180, f.hairs[0].j);
-  s += one(cx - 8, ny + 9, 100 + f.hairs[1].j * 20, f.hairs[1].j);
-  s += one(cx + 10, ny + 8, 60 + f.hairs[2].j * 30, f.hairs[2].j);
-  return s;
-}
-
-function mouthSvg(cx, cy, fh, mood) {
-  const y = cy + fh * 0.45;
-  switch (mood) {
-    case 'shock': return `<ellipse cx="${cx}" cy="${y}" rx="8" ry="10" fill="#5a2a2a"/>`;
-    case 'confused': return `<path d="M${cx - 14},${y} Q${cx - 5},${y - 5} ${cx},${y} T${cx + 14},${y}" fill="none" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>`;
-    case 'look': return `<ellipse cx="${cx}" cy="${y}" rx="5" ry="4" fill="#5a2a2a"/>`;
-    case 'happy': return `<path d="M${cx - 18},${y - 4} Q${cx},${y + 14} ${cx + 18},${y - 4}" fill="#fff" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>`;
-    default: return `<line x1="${cx - 15}" y1="${y}" x2="${cx + 15}" y2="${y}" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>`;
-  }
-}
-
-function glassesSvg(f, cx, cy, fw) {
-  const y = cy - 18, lx = cx - 22, rx = cx + 22, c = f.glassColor;
-  return `<circle cx="${lx}" cy="${y}" r="13" fill="none" stroke="${c}" stroke-width="2.5"/>
-    <circle cx="${rx}" cy="${y}" r="13" fill="none" stroke="${c}" stroke-width="2.5"/>
-    <line x1="${lx + 13}" y1="${y}" x2="${rx - 13}" y2="${y}" stroke="${c}" stroke-width="2"/>
-    <line x1="${lx - 13}" y1="${y - 2}" x2="${lx - fw + 12}" y2="${y - 6}" stroke="${c}" stroke-width="2"/>
-    <line x1="${rx + 13}" y1="${y - 2}" x2="${rx + fw - 12}" y2="${y - 6}" stroke="${c}" stroke-width="2"/>`;
 }
 
 // ===== 採点（サーバーなし、辞書とルール） =====
@@ -354,7 +263,7 @@ function pickRound() {
 }
 
 function renderTitle() {
-  $('title-face').innerHTML = renderFace(buildFace(3), { mood: 'neutral', size: 150 });
+  $('title-face').innerHTML = renderFace(buildFace(3), { mood: 'neutral', size: 135 });
   $('perfect-progress').textContent = `パーフェクト ${perfectCount(game.store)} / ${SCENES.length} 場面`;
 }
 
@@ -373,7 +282,7 @@ function showScene() {
   $('scene-who').textContent = sc.who;
   $('scene-tags').textContent = [sc.reg === 'formal' ? '敬語の相手' : sc.reg === 'romantic' ? '恋人・気になる人' : 'タメ口の相手', sc.crowd ? '周りに人がいる' : '二人きり'].join('・');
   $('scene-sit').textContent = sc.sit;
-  $('scene-face').innerHTML = renderFace(buildFace(id), { mood: 'neutral', size: 170 });
+  $('scene-face').innerHTML = renderFace(buildFace(id), { mood: 'neutral', size: 153 });
   $('scene-alert').textContent = sc.who === '自分' ? '鼻毛が出てるぞ！どうする？' : `${sc.who}の鼻毛が出てるぞ！`;
   const input = $('line-input');
   input.value = '';
@@ -393,7 +302,7 @@ function answer(saidNothing) {
   if (prev === undefined || res.score > prev) { game.store.best[id] = res.score; saveStore(game.store); }
 
   $('res-said').textContent = saidNothing ? '（あえて何も言わない）' : `「${text.trim()}」`;
-  $('res-face').innerHTML = renderFace(buildFace(id), { noseHair: !re.fixed, mood: re.mood, size: 150 });
+  $('res-face').innerHTML = renderFace(buildFace(id), { noseHair: !re.fixed, mood: re.mood, size: 135 });
   $('res-reaction').textContent = re.text;
   const scoreEl = $('res-score');
   scoreEl.textContent = res.perfect ? 'PERFECT 100点' : `${res.score > 0 ? '+' : ''}${res.score}点`;
@@ -431,7 +340,7 @@ function showFinal() {
   $('final-score').textContent = `${game.total}点`;
   $('final-sub').textContent = `パーフェクト ${perfects} / ${game.round.length}　（全体 ${perfectCount(game.store)} / ${SCENES.length}）`;
   $('final-comment').textContent = comment;
-  $('final-face').innerHTML = renderFace(buildFace(42), { noseHair: false, mood: 'happy', size: 140 });
+  $('final-face').innerHTML = renderFace(buildFace(42), { noseHair: false, mood: 'happy', size: 126 });
   $('btn-share').onclick = () => {
     const t = encodeURIComponent(`鼻毛、どう伝える？で${game.total}点（ランク${rank}・パーフェクト${perfects}個）でした！言いにくいこと、どう言う？ #鼻毛の伝え方`);
     const u = encodeURIComponent(location.href.split('#')[0]);
