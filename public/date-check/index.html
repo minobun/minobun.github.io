@@ -72,13 +72,22 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
 .dots i.done{background:#8fcfcd}
 .dots i.now{background:#fff;width:20px;border-radius:4px}
 .timer{font-variant-numeric:tabular-nums;opacity:.85}
-.cue{z-index:5;position:fixed;left:12px;right:12px;transform:translateY(-50%);text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
-.cue b{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:min(22px,5.4vw);line-height:1.35;font-weight:700;background:rgba(0,0,0,.66);padding:8px 16px;border-radius:16px}
+.cue{z-index:5;position:fixed;left:50%;width:max-content;max-width:calc(100vw - 24px);transform:translate(-50%,-50%);text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cue b{white-space:normal;max-width:100%;text-wrap:balance;font-size:min(22px,5.4vw);line-height:1.35;font-weight:700;background:rgba(0,0,0,.66);padding:8px 16px;border-radius:16px}
 .cue span{font-size:15px;font-weight:600;background:rgba(0,0,0,.55);padding:3px 12px;border-radius:999px}
 .cue em{font-style:normal;font-size:14px;font-weight:600;color:#8fcfcd;background:rgba(0,0,0,.55);padding:2px 12px;border-radius:999px}
 .guide{display:flex!important;align-items:center;gap:10px;background:rgba(0,0,0,.5)!important;padding:6px 12px!important;border-radius:999px}
 .guide.hidden{display:none!important}
-.guide.solo{position:fixed;left:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none}
+.nape{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background:rgba(255,255,255,.94);color:#16302f;border-radius:20px;padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(250px,70vw);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.nape.hidden{display:none}
+.nape .napic{position:relative;width:132px}
+.nape .napic img{display:block;width:100%;height:auto}
+.nape .napic i{position:absolute;left:73%;top:85%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #e0703f;box-shadow:0 0 0 4px rgba(224,112,63,.25)}
+.nape .napic em{position:absolute;left:73%;top:85%;transform:translate(-12%,-185%);font-style:normal;font-size:13px;font-weight:700;color:#fff;background:#e0703f;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.nape p{margin:0;text-wrap:balance;font-size:14px;font-weight:600;line-height:1.45;text-align:center}
+.grip{pointer-events:auto;touch-action:none;cursor:grab;display:grid;place-items:center;width:56px;height:30px;margin-bottom:-2px;border-radius:999px;background:rgba(0,0,0,.5)}
+.grip::before{content:"";width:22px;height:10px;background:radial-gradient(circle,rgba(255,255,255,.85) 1.6px,transparent 2px) 0 0/7.3px 5px}
+.cue.drag .grip{cursor:grabbing;background:rgba(0,0,0,.7)}
 .guide b{all:unset;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
 .guide .gl{background:#f0a07a;color:#2a140b}.guide .gr{background:#8fcfcd;color:#0f1a1a}
 .guide .track{position:relative;width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);padding:0!important}
@@ -165,14 +174,15 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
     <a class="btn" href="./checklist/">文字だけのチェックリスト</a>
       </div>
   <p class="msg" id="cam-msg" role="status"></p>
-  <p class="links"><span style="color:var(--sub)">版 12/24 08:55</span><a href="/about-games/">プライバシーとクレジット</a></p>
+  <p class="links"><span style="color:var(--sub)">版 12/24 09:10</span><a href="/about-games/">プライバシーとクレジット</a></p>
 </div></section>
 
 <section id="s-check" class="hidden">
   <canvas id="cv"></canvas>
   <div class="top"><button type="button" class="x" id="b-x" aria-label="やめて最初に戻る">✕</button><div class="mid"><b id="area"><img id="area-pic" alt="" class="hidden"><span id="area-t"></span></b><span class="focus" id="focus"></span><div class="dots" id="dots"></div></div><span class="timer hidden" id="timer"></span></div>
   <div class="flash" id="flash" aria-hidden="true">✓</div>
-  <div class="cue hidden" id="cue"><b id="cue-q"></b><span id="cue-h"></span><i id="cue-s"></i><em id="cue-t"></em><span class="guide hidden" id="guide" data-x="1" aria-label="右へスライドでOK、左へスライドで気になる"><b class="gl">×</b><span class="track"><span class="knob"></span></span><b class="gr">✓</b></span></div>
+  <div class="nape hidden" id="nape"><div class="napic"><img src="./img/27903-back.svg" alt="横から見た頭。首の付け根の髪の生え際に印"><i></i><em>襟足はここ</em></div><p>スマホを首の高さまで下げて、<br>頭の後ろに回して撮ります</p></div>
+  <div class="cue hidden" id="cue"><s class="grip" id="grip" role="button" aria-label="文字とスライドの案内を動かす"></s><b id="cue-q"></b><span id="cue-h"></span><i id="cue-s"></i><em id="cue-t"></em><span class="guide hidden" id="guide" data-x="1" aria-label="右へスライドでOK、左へスライドで気になる"><b class="gl">×</b><span class="track"><span class="knob"></span></span><b class="gr">✓</b></span></div>
   <div class="swipe" id="swipe" aria-hidden="true"><span class="l">気になる</span><span class="r">大丈夫</span></div>
   <div class="status hidden" id="status"></div>
   <div class="count hidden" id="count" aria-live="assertive"></div>
@@ -194,7 +204,7 @@ h1{font-size:min(32px,6.8vw);line-height:1.25;margin:0 0 12px}
   <div class="areas" id="end-areas"></div>
   <ul class="leftlist" id="end-left"></ul>
   <p>あとは時間に余裕をもって出るだけ。楽しんできてください。</p>
-  <div class="go"><button type="button" class="pri" id="b-again">もう一度チェックする</button><a class="btn" href="./checklist/">直し方を見る</a></div>
+  <div class="go"><button type="button" class="pri" id="b-again">もう一度チェックする</button><a class="btn" href="./howto/">直し方を見る</a></div>
 </div></section>
 
 <video id="vid" playsinline muted autoplay class="hidden"></video>
@@ -214,7 +224,7 @@ let p=0;
 const N=STEPS.length;
 const ART={hair:'hair',snap:'back',eyes:'eyes',nose:'nose',mouth:'mouth'};
 const CUE={face:.62,hair:.62,snap:.24,eyes:.64,nose:.3,mouth:.24};
-const PIC={hair:'11962',snap:'11962',eyes:'28679',nose:'28679',mouth:'28699'};
+const PIC={face:'28',hair:'11962',snap:'27903-back',eyes:'28679',nose:'12301',mouth:'28699'};
 let i=0,ck={},stream=null,lms=null,lmAt=0,fl=null,flState='loading',zf=1,pan=[0,0],cur=null,tEnd=0,tick=0,cd=0,snapImg=null,photoImg=null,running=false,loadStarted=false,mode='VIDEO';
 const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 $('dots').innerHTML=STEPS.map(()=>'<i></i>').join('');
@@ -324,18 +334,16 @@ function render(){
   $('st-hand').textContent=s.sug?'大丈夫なものをタップ。終わったら「おわり」':(s.hand?'手で：'+s.hand:(s.sub||''));
   $('art').classList.add('hidden');
   let h='';
-  if(s.snap&&stream)h+=`<div class="snaprow">${snapImg?'<button type="button" class="snapbtn alt" id="b-live">カメラに戻る</button>':''}<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る（音が鳴ったら撮影）'}</button></div>`;
+  if(s.snap&&stream)h+=`<div class="snaprow">${snapImg?'<button type="button" class="snapbtn alt" id="b-live">カメラに戻る</button>':''}<button type="button" class="snapbtn" id="b-snap">${snapImg?'撮り直す':'3秒タイマーで頭の後ろを撮る'}</button></div>`;
   if(!s.sug&&i>0)h+=`<div class="pdots">${s.c.map((c,k)=>{const v=ck[i+'_'+k];return `<i class="${v===true?'d':v==='ng'?'g':''} ${k===p?'n':''}">${v===true?'✓':v==='ng'?'×':''}</i>`}).join('')}<span>${p+1}/${s.c.length}</span></div>`;
   h+=s.c.map((c,k)=>{const d=!!ck[i+'_'+k],now=!s.sug&&k===p;return `<button type="button" class="item${now?' now':''}${d?'':' todo'}" data-k="${k}" aria-pressed="${d}"><i></i>${c[0]}</button>`}).join('');
   $('items').innerHTML=h;
   if(s.sug){const nx=[...$('items').querySelectorAll('.item')].find(b=>b.getAttribute('aria-pressed')!=='true');if(nx)nx.classList.add('nextup')}
   const compact=!s.sug;$('s-check').classList.toggle('compact',compact);
   $('cue').classList.toggle('hidden',!compact);
-  $('cue').style.top=((CUE[s.r]??.6)*100)+'%';
-  const low=s.r==='nose'||s.r==='mouth',g=$('guide');
-  if(low){if(g.parentElement.id==='cue')document.getElementById('s-check').appendChild(g);g.classList.add('solo');g.style.top='54%'}
-  else{if(g.parentElement.id!=='cue')$('cue').appendChild(g);g.classList.remove('solo');g.style.top=''}
-  $('cue-q').textContent=i===0?'顔が真ん中に来るように持って、画面をタップ':(cp?cp[0]:'');
+  placeCue();
+  $('nape').classList.toggle('hidden',!(s.snap&&stream&&!snapImg));
+  $('cue-q').textContent=i===0?'顔を真ん中に入れて、画面をタップ':(cp?cp[0]:'');
   $('cue-h').textContent='';
   $('cue-t').textContent='';
   $('guide').classList.toggle('hidden',!(i>0&&cp&&!s.snap&&ck[i+'_'+p]===undefined)&&!(s.snap&&snapImg&&ck[i+'_'+p]===undefined));
@@ -380,7 +388,7 @@ try{setHand(localStorage.getItem('dc-hand')==='left')}catch(x){}
 function clearSnap(){cancelAnimationFrame(cd);$('count').classList.add('hidden');if(snapImg){snapImg.width=0;snapImg.height=0}snapImg=null;cur=null}
 let ac=null;
 function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function snap(){
+function snap(){$('nape').classList.add('hidden');
   clearSnap();render();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch(e){}
   const c=$('count'),t0=performance.now();let last=4;c.classList.remove('hidden');
   const step=()=>{const el=(performance.now()-t0)/1000,n=3-Math.floor(el);
@@ -394,6 +402,17 @@ function snap(){
 }
 function loadImg(blob){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ng;im.src=URL.createObjectURL(blob)})}
 
+/* move the point text and slide guide together with the grip */
+let cuePos={};try{cuePos=JSON.parse(localStorage.getItem('dc-cue')||'{}')||{}}catch(e){}
+function placeCue(){const r=STEPS[i]?.r,c=$('cue'),q=cuePos[r];
+  c.style.left=((q?q[0]:.5)*100)+'%';c.style.top=((q?q[1]:(CUE[r]??.6))*100)+'%'}
+{let d=null;const gp=$('grip'),c=$('cue');
+gp.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=c.getBoundingClientRect();d={id:e.pointerId,ox:e.clientX-(b.left+b.width/2),oy:e.clientY-(b.top+b.height/2)};gp.setPointerCapture(e.pointerId);c.classList.add('drag')});
+gp.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const b=c.getBoundingClientRect(),W=innerWidth,H=innerHeight,hw=b.width/2,hh=b.height/2;
+  const x=Math.min(W-hw-6,Math.max(hw+6,e.clientX-d.ox)),y=Math.min(H-hh-6,Math.max(hh+50,e.clientY-d.oy));
+  c.style.left=x+'px';c.style.top=y+'px';d.x=x/W;d.y=y/H});
+const up=e=>{if(!d||e.pointerId!==d.id)return;if(d.x!=null){cuePos[STEPS[i].r]=[+d.x.toFixed(3),+d.y.toFixed(3)];try{localStorage.setItem('dc-cue',JSON.stringify(cuePos))}catch(e){}}d=null;c.classList.remove('drag')};
+gp.addEventListener('pointerup',up);gp.addEventListener('pointercancel',up)}
 /* pinch to zoom, drag to nudge */
 const pts=new Map();let g0=null;
 let sw=null;
