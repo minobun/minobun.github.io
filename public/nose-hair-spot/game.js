@@ -7,6 +7,7 @@ const STAGE_TIME = 30;                  // 秒
 const MIRROR_TIME = 10;                 // 秒
 const MISS_PENALTY = 2;                 // 秒
 const POINTS_PER_FIND = 10;
+const MIN_HIT_PX = 34;                 // 当たり判定の最小半径（画面上のpx）
 
 const SKIN_COLORS = ['#FDDBB4', '#F5C5A3', '#E8A87C', '#C68642', '#8D5524', '#FFCBA4'];
 const HAIR_COLORS = ['#2c1810', '#4a3728', '#8B6914', '#1a1a1a', '#c8a96e', '#6b4c11'];
@@ -364,7 +365,8 @@ function buildStage(tierIndex) {
       inImage: rng() < 0.5 ? 'a' : 'b',
       hx: per.x + n.x * per.s,
       hy: per.y + ((n.y + tipY) / 2) * per.s,
-      r: Math.max(per.s * 26, 15),
+      r: Math.max(per.s * 44, 24),
+      mr: Math.max(per.s * 20, 10),
       found: false,
     };
   });
@@ -387,7 +389,7 @@ function buildMirrorStage() {
     decoys: [],
     diffs: [{
       id: 'd0', person: 0, side, strands, inImage: 'b',
-      hx: per.x + n.x, hy: per.y + (n.y + tipY) / 2, r: 24, found: false,
+      hx: per.x + n.x, hy: per.y + (n.y + tipY) / 2, r: 44, mr: 22, found: false,
     }],
     time: MIRROR_TIME,
   };
@@ -444,6 +446,7 @@ const state = {
   timer: null,
   lastTick: 0,
   locked: false,
+  runId: 0,
   totalFound: 0,
   firstHitShown: false,
   score: 0,
@@ -462,6 +465,7 @@ function readSeed() {
 
 function startGame(seed) {
   state.seed = seed;
+  state.runId++;
   rng = mulberry32(seed);
   state.stages = [buildStage(0), buildStage(1), buildStage(2), buildMirrorStage()];
   state.stageIndex = 0;
@@ -585,17 +589,20 @@ function onTap(evt) {
   const raw = svgPoint(svg, evt);
   const p = boardPoint(stage, which, raw.x, raw.y);
 
+  // スマホでも指で当てやすいよう、画面上で半径34px以上は必ず当たりにする
+  const pxPerUnit = svg.getScreenCTM().a || 1;
+  const minR = MIN_HIT_PX / pxPerUnit;
   let best = null, bestDist = Infinity;
   for (const d of stage.diffs) {
     if (d.found) continue;
     const dist = Math.hypot(d.hx - p.x, d.hy - p.y);
-    if (dist <= d.r && dist < bestDist) { best = d; bestDist = dist; }
+    if (dist <= Math.max(d.r, minR) && dist < bestDist) { best = d; bestDist = dist; }
   }
 
   if (best) {
     best.found = true;
     state.totalFound++;
-    const markR = Math.max(best.r * 0.7, 10);
+    const markR = best.mr;
     for (const w of ['a', 'b']) {
       const q = boardPoint(stage, w, best.hx, best.hy);
       addMark(w, 'mark-hit', q.x, q.y, markR);
@@ -615,7 +622,8 @@ function onTap(evt) {
     if (stage.diffs.every(d => d.found)) {
       stopTimer();
       state.locked = true;
-      setTimeout(() => finishStage(true), 900);
+      const run = state.runId;
+      setTimeout(() => { if (run === state.runId) finishStage(true); }, 900);
     }
   } else {
     // はずれ
@@ -641,11 +649,12 @@ function timeUp() {
     if (d.found) continue;
     for (const w of ['a', 'b']) {
       const q = boardPoint(stage, w, d.hx, d.hy);
-      addMark(w, 'mark-missed', q.x, q.y, Math.max(d.r * 0.7, 10));
+      addMark(w, 'mark-missed', q.x, q.y, d.mr);
     }
   }
   showPop('時間切れ！', true);
-  setTimeout(() => finishStage(false), 1800);
+  const run = state.runId;
+  setTimeout(() => { if (run === state.runId) finishStage(false); }, 1800);
 }
 
 function groomedFaceSVG(spec, width) {
@@ -689,6 +698,13 @@ function nextFromStage() {
   } else {
     playStage();
   }
+}
+
+function backToTitle() {
+  stopTimer();
+  state.locked = true;
+  state.runId++;
+  showScreen('title');
 }
 
 function showTwist() {
@@ -737,6 +753,8 @@ function setup() {
   document.getElementById('btn-mirror').addEventListener('click', playStage);
   document.getElementById('btn-result').addEventListener('click', showScore);
   document.getElementById('btn-retry').addEventListener('click', () => startGame(Math.floor(Math.random() * 1e9)));
+  document.getElementById('btn-title').addEventListener('click', backToTitle);
+  document.getElementById('btn-quit').addEventListener('click', backToTitle);
   for (const id of ['board-a', 'board-b']) {
     document.getElementById(id).addEventListener('pointerdown', (e) => {
       const svg = e.target.closest('svg');
