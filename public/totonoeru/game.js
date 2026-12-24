@@ -20,9 +20,9 @@ const SHARE_BASE = 'https://minobun.github.io/totonoeru/';
 const LEVEL_NAMES = ['ぼんやり', 'ちょっと清潔', 'さっぱり', '好青年', 'できる人', '頼れる大人', '街のうわさ', 'モテ期到来', 'オーラが出てる', 'カリスマ', '鼻毛マスター'];
 
 const STYLES = {
-  fresh: { name: 'さわやか', jacket: '#2b5a9e' },
-  wild: { name: 'ワイルド', jacket: '#6b4423' },
-  smart: { name: '知的', jacket: '#3a4150' },
+  fresh: { name: 'さわやか', jacket: '#2b5a9e', stripe: '#1b3d70' },
+  wild: { name: 'ワイルド', jacket: '#6b4423', stripe: '#4a2d15' },
+  smart: { name: '知的', jacket: '#3a4150', stripe: '#252a35' },
 };
 
 // 7日間の出来事。hair は鼻毛を残したまま出かけた日、low/mid/high はレベル別の反応
@@ -91,113 +91,16 @@ const ri = (rng, min, max) => Math.floor(rr(rng, min, max + 1));
 const rp = (rng, arr) => arr[ri(rng, 0, arr.length - 1)];
 
 // ===== 顔の部品（鼻毛検問官の描き方を、シード付きにして流用） =====
-const SKIN_COLORS = ['#FDDBB4', '#F5C5A3', '#E8A87C', '#C68642', '#8D5524', '#FFCBA4'];
-const HAIR_COLORS = ['#2c1810', '#4a3728', '#8B6914', '#1a1a1a', '#c8a96e', '#6b4c11'];
-const IRIS_COLORS = ['#5a3e28', '#2e5d9f', '#2d7a2d', '#1a1a1a'];
-const CX = 100, CY = 100, FW = 62, FH = 72;
-const NY = CY + 8;                 // 鼻の位置
-const NOSTRILS = { L: { x: CX - 10, y: NY + 8 }, R: { x: CX + 10, y: NY + 8 } };
+// 顔は腹巻きうさぎ（../rabbit/rabbit.js）。うさぎの座標（幅160）を (20, 5) ずらして 200x240 に置く
+const RX = 20, RY = 5;
+const CX = 100, CY = 100;
+const NOSTRILS = {
+  L: { x: Rabbit.NOSTRIL.L.x + RX, y: Rabbit.NOSTRIL.L.y + RY },
+  R: { x: Rabbit.NOSTRIL.R.x + RX, y: Rabbit.NOSTRIL.R.y + RY },
+};
 
 function makeLook(seed) {
-  const rng = mulberry32(seed);
-  return {
-    skin: rp(rng, SKIN_COLORS),
-    hairType: rp(rng, ['short', 'long', 'curly', 'pompadour', 'short']),
-    hairColor: rp(rng, HAIR_COLORS),
-    eye: rp(rng, ['normal', 'narrow', 'sharp']),
-    brow: rp(rng, ['normal', 'thick', 'arched']),
-    iris: rp(rng, IRIS_COLORS),
-  };
-}
-
-function renderHair(look, gloss) {
-  const top = CY - FH, c = look.hairColor;
-  let s;
-  switch (look.hairType) {
-    case 'long':
-      s = `<ellipse cx="${CX}" cy="${top + 5}" rx="${FW}" ry="22" fill="${c}"/>
-           <rect x="${CX - FW}" y="${top + 15}" width="15" height="${FH + 10}" rx="8" fill="${c}"/>
-           <rect x="${CX + FW - 15}" y="${top + 15}" width="15" height="${FH + 10}" rx="8" fill="${c}"/>`;
-      break;
-    case 'curly':
-      s = `<ellipse cx="${CX}" cy="${top + 5}" rx="${FW}" ry="22" fill="${c}"/>`;
-      for (let i = 0; i < 5; i++) s += `<circle cx="${CX - FW + 15 + i * 13}" cy="${top - 2}" r="9" fill="${c}"/>`;
-      break;
-    case 'pompadour':
-      s = `<ellipse cx="${CX}" cy="${top + 5}" rx="${FW}" ry="22" fill="${c}"/>
-           <ellipse cx="${CX}" cy="${top - 14}" rx="${FW - 20}" ry="14" fill="${c}"/>`;
-      break;
-    default:
-      s = `<ellipse cx="${CX}" cy="${top + 5}" rx="${FW}" ry="22" fill="${c}"/>`;
-  }
-  if (gloss) s += `<path d="M${CX - 30},${top - 2} Q${CX - 10},${top - 12} ${CX + 12},${top - 6}" fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round"/>`;
-  return s;
-}
-
-function renderEyes(type, iris, skin) {
-  const y = CY - 18, lx = CX - 22, rx = CX + 22, w = '#FFFFFF';
-  const one = (x, flip) => {
-    switch (type) {
-      case 'narrow':
-        return `<ellipse cx="${x}" cy="${y}" rx="10" ry="4" fill="${w}" stroke="#333" stroke-opacity="0.27"/><ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="${iris}"/>`;
-      case 'sleepy':
-        return `<ellipse cx="${x}" cy="${y}" rx="10" ry="7" fill="${w}" stroke="#333" stroke-opacity="0.27"/><ellipse cx="${x}" cy="${y + 1}" rx="7" ry="5" fill="${iris}"/><rect x="${x - 11}" y="${y - 8}" width="22" height="10" fill="${skin}" rx="2"/>`;
-      case 'sharp':
-        return `<ellipse cx="${x}" cy="${y}" rx="10" ry="7" fill="${w}" stroke="#333" stroke-opacity="0.27"/><ellipse cx="${x}" cy="${y}" rx="6" ry="6" fill="${iris}"/><line x1="${x - 12}" y1="${y - (flip ? 3 : 5)}" x2="${x + 12}" y2="${y - (flip ? 5 : 3)}" stroke="#333" stroke-width="1.5"/>`;
-      default:
-        return `<ellipse cx="${x}" cy="${y}" rx="10" ry="7" fill="${w}" stroke="#333" stroke-opacity="0.27"/><ellipse cx="${x}" cy="${y}" rx="6" ry="6" fill="${iris}"/><circle cx="${x + 2}" cy="${y - 2}" r="2" fill="white"/>`;
-    }
-  };
-  return one(lx, false) + one(rx, true);
-}
-
-function renderBrows(type) {
-  const y = CY - 30, lx = CX - 22, rx = CX + 22, c = '#2c1810';
-  switch (type) {
-    case 'messy': // 整える前のボサボサ眉
-      return `<path d="M${lx - 13},${y + 1} L${lx - 7},${y - 4} L${lx - 2},${y} L${lx + 4},${y - 5} L${lx + 12},${y + 1}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>
-              <path d="M${rx - 12},${y + 1} L${rx - 5},${y - 5} L${rx + 1},${y} L${rx + 7},${y - 4} L${rx + 13},${y + 2}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`;
-    case 'thick':
-      return `<rect x="${lx - 12}" y="${y - 3}" width="24" height="6" rx="3" fill="${c}"/><rect x="${rx - 12}" y="${y - 3}" width="24" height="6" rx="3" fill="${c}"/>`;
-    case 'arched':
-      return `<path d="M${lx - 12},${y + 2} Q${lx},${y - 8} ${lx + 12},${y + 2}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M${rx - 12},${y + 2} Q${rx},${y - 8} ${rx + 12},${y + 2}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;
-    default:
-      return `<path d="M${lx - 12},${y} Q${lx},${y - 4} ${lx + 12},${y}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>
-              <path d="M${rx - 12},${y} Q${rx},${y - 4} ${rx + 12},${y}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
-  }
-}
-
-function renderNose(red) {
-  let s = `<path d="M${CX - 10},${NY - 10} Q${CX - 14},${NY + 4} ${CX - 10},${NY + 8} Q${CX},${NY + 14} ${CX + 10},${NY + 8} Q${CX + 14},${NY + 4} ${CX + 10},${NY - 10}" fill="#000" fill-opacity="0.07" stroke="#000" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round"/>`;
-  if (red) s += `<ellipse cx="${CX}" cy="${NY + 4}" rx="14" ry="10" fill="#e74c3c" opacity="0.45"/>`;
-  s += `<ellipse cx="${CX - 10}" cy="${NY + 8}" rx="6" ry="5" fill="#000" fill-opacity="0.28"/><ellipse cx="${CX + 10}" cy="${NY + 8}" rx="6" ry="5" fill="#000" fill-opacity="0.28"/>`;
-  return s;
-}
-
-function renderMouth(type) {
-  const y = CY + FH * 0.45;
-  switch (type) {
-    case 'frown': return `<path d="M${CX - 16},${y + 2} Q${CX},${y - 6} ${CX + 16},${y + 2}" fill="none" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>`;
-    case 'neutral': return `<line x1="${CX - 14}" y1="${y}" x2="${CX + 14}" y2="${y}" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>`;
-    case 'grin': return `<path d="M${CX - 20},${y - 4} Q${CX},${y + 14} ${CX + 20},${y - 4} Z" fill="#fff" stroke="#555" stroke-width="2.2" stroke-linejoin="round"/>`;
-    default: return `<path d="M${CX - 18},${y - 4} Q${CX},${y + 12} ${CX + 18},${y - 4}" fill="none" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>`;
-  }
-}
-
-function renderGlasses() {
-  const y = CY - 18, lx = CX - 22, rx = CX + 22, c = '#1a2a44';
-  return `<g fill="none" stroke="${c}" stroke-width="2.5"><rect x="${lx - 13}" y="${y - 10}" width="26" height="20" rx="5"/><rect x="${rx - 13}" y="${y - 10}" width="26" height="20" rx="5"/><line x1="${lx + 13}" y1="${y}" x2="${rx - 13}" y2="${y}"/></g>`;
-}
-
-function renderStubble() {
-  let s = '';
-  const y = CY + FH * 0.62;
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 17) * Math.PI;
-    s += `<circle cx="${(CX - Math.cos(a) * 30).toFixed(1)}" cy="${(y + Math.sin(a) * 8 - 6).toFixed(1)}" r="1" fill="#2c1810" fill-opacity="0.6"/>`;
-  }
-  return s;
+  return Rabbit.makeSpec(mulberry32(seed));
 }
 
 function star(x, y, r, color) {
@@ -207,22 +110,29 @@ function star(x, y, r, color) {
 // 静止画用の鼻毛（タイトルやビフォーの顔）
 function staticHairs(n) {
   let s = '';
-  const angles = { L: [125, 105, 140, 115, 132], R: [55, 75, 40, 65, 48] };
+  const angles = { L: [112, 104, 122, 108, 117], R: [68, 76, 58, 72, 63] };
   for (let i = 0; i < n; i++) {
     const side = i % 2 ? 'R' : 'L';
     const a = angles[side][Math.floor(i / 2) % 5] * Math.PI / 180;
-    const p = NOSTRILS[side], len = 11 + (i % 3) * 2;
-    s += `<path d="M${p.x},${p.y} Q${(p.x + Math.cos(a) * len * 0.5 + 2).toFixed(1)},${(p.y + Math.sin(a) * len * 0.5).toFixed(1)} ${(p.x + Math.cos(a) * len).toFixed(1)},${(p.y + Math.sin(a) * len).toFixed(1)}" fill="none" stroke="#21140a" stroke-width="1.6" stroke-linecap="round"/>`;
+    const p = NOSTRILS[side], len = 15 + (i % 3) * 2;
+    s += `<path d="M${p.x},${p.y} Q${(p.x + Math.cos(a) * len * 0.5 + 1).toFixed(1)},${(p.y + Math.sin(a) * len * 0.5).toFixed(1)} ${(p.x + Math.cos(a) * len).toFixed(1)},${(p.y + Math.sin(a) * len).toFixed(1)}" fill="none" stroke="#1d1d1f" stroke-width="2.2" stroke-linecap="round"/>`;
   }
   return s;
+}
+
+// レベルで腹巻きが育つ（よれよれ → しま模様 → スタイルの色）
+function bellyFor(level, style) {
+  if (level < 3) return { base: '#9aa0a8', stripe: '#6c727a', style: 'plain' };
+  if (level < 5) return { base: '#ffffff', stripe: Rabbit.INK, style: 'v' };
+  const st = STYLES[style] || STYLES.fresh;
+  return { base: st.jacket, stripe: st.stripe, style: 'v' };
 }
 
 const BG_COLORS = ['#3b3f4a', '#3c4556', '#3d4c62', '#3c556f', '#3a5f7d', '#386a8b', '#3a7596', '#43809e', '#5089a3', '#6394a3', '#9a7d3a'];
 
 // 顔のレイヤー（背景・体・顔）。level で見た目が育つ
 function avatarLayer(look, level, style, opt = {}) {
-  const { cold = 0, inflamed = false, hairsOut = 0, face = true } = opt;
-  const st = STYLES[style] || STYLES.fresh;
+  const { cold = 0, inflamed = false, hairsOut = 0, face = true, still = false } = opt;
   let s = `<rect x="0" y="0" width="200" height="240" rx="18" fill="${BG_COLORS[level]}"/>`;
 
   if (level >= 8) {
@@ -233,39 +143,30 @@ function avatarLayer(look, level, style, opt = {}) {
     s += star(26, 40, 8, '#fff7cf') + star(174, 58, 10, '#fff7cf') + star(164, 160, 6, '#fff7cf') + star(34, 150, 5, '#fff7cf');
   }
 
-  // 体
-  const shirt = level >= 3 ? '#f4f4f4' : '#5b6270';
-  s += `<rect x="84" y="158" width="32" height="34" fill="${look.skin}"/>`;
-  s += `<path d="M22,240 L36,206 Q48,188 84,184 L116,184 Q152,188 164,206 L178,240 Z" fill="${shirt}"/>`;
-  if (level < 3) s += `<path d="M84,184 Q100,198 116,184" fill="none" stroke="#454b57" stroke-width="3"/>`;
-  if (level >= 3) s += `<path d="M84,183 L100,200 L92,206 L78,188 Z M116,183 L100,200 L108,206 L122,188 Z" fill="#ffffff" stroke="#c9c9c9" stroke-width="1"/>`;
-  if (level >= 5) {
-    s += `<path d="M22,240 L36,206 Q48,188 80,184 L100,240 Z" fill="${st.jacket}"/>
-          <path d="M178,240 L164,206 Q152,188 120,184 L100,240 Z" fill="${st.jacket}"/>`;
-  }
-  if (level >= 9) s += `<path d="M96,200 L104,200 L106,232 L100,238 L94,232 Z" fill="#b8323a"/>`;
+  // 鏡の中（鼻毛を切る画面）は鼻毛の当たりがずれないよう、うつむかせない
+  const down = level <= 1 && !still;
+  const tilt = down ? `rotate(-5 80 165)` : '';
+  const spec = {
+    ...look,
+    belly: bellyFor(level, style),
+    eye: level === 0 ? 'sleepy' : (level >= 7 && style === 'fresh') ? 'shine' : 'dot',
+    mouth: level === 0 ? 'wavy' : level === 1 ? 'small' : level < 4 ? 'omega' : 'tongue',
+    blush: cold >= 60 ? '#e74c3c' : level >= 4,
+    extra: level >= 7 && style === 'smart' ? 'glasses' : level >= 7 && style === 'wild' ? 'bandaid' : 'none',
+  };
+  s += `<g transform="translate(${RX},${RY})"><g transform="${tilt}">`;
+  s += Rabbit.belly(spec, 250 - RY);
+  if (level >= 9) s += `<g transform="translate(80,168)"><path d="M0,0 L-11,-7 L-11,7 Z M0,0 L11,-7 L11,7 Z" fill="#b8323a" stroke="${Rabbit.INK}" stroke-width="2.2" stroke-linejoin="round"/><circle r="3.2" fill="#b8323a" stroke="${Rabbit.INK}" stroke-width="2"/></g>`;
+  if (!face) return s + '</g></g>';
 
-  if (!face) return s;
-
-  // 頭（レベルが低いうちは少しうつむく）
-  const tilt = level <= 1 ? `transform="rotate(-5 ${CX} 170)"` : '';
-  s += `<g ${tilt}>`;
-  s += renderHair(look, level >= 4);
-  s += `<ellipse cx="${CX}" cy="${CY}" rx="${FW}" ry="${FH}" fill="${look.skin}" stroke="#000" stroke-opacity="0.13"/>`;
-  s += renderBrows(level >= 1 ? look.brow : 'messy');
-  s += renderEyes(level >= 2 ? look.eye : 'sleepy', look.iris, look.skin);
-  if (cold >= 60) {
-    s += `<ellipse cx="${CX - 36}" cy="${CY + 12}" rx="10" ry="6" fill="#e74c3c" opacity="0.35"/><ellipse cx="${CX + 36}" cy="${CY + 12}" rx="10" ry="6" fill="#e74c3c" opacity="0.35"/>`;
-  }
-  s += renderNose(inflamed);
-  s += staticHairs(hairsOut);
-  const mouth = level === 0 ? 'frown' : level === 1 ? 'neutral' : (level >= 7 && style === 'fresh') ? 'grin' : 'smile';
-  s += renderMouth(mouth);
-  if (level >= 7 && style === 'wild') s += renderStubble();
-  if (level >= 7 && style === 'smart') s += renderGlasses();
-  if (level >= 7 && style === 'fresh') s += star(CX + 24, CY + FH * 0.42, 5, '#ffffff');
+  // 頭（レベルが低いうちは体ごと少しうつむく）
+  s += Rabbit.face(spec);
+  if (inflamed) s += `<ellipse cx="80" cy="108" rx="10" ry="7" fill="#e74c3c" opacity="0.45"/>`;
+  s += `</g></g>`;
+  // 鼻毛と汗は 200x240 の座標で（鼻毛はうつむいた顔に合わせて同じ向きに傾ける）
+  s += `<g transform="${down ? `rotate(-5 ${80 + RX} ${165 + RY})` : ''}">${staticHairs(hairsOut)}</g>`;
+  if (level >= 7 && style === 'fresh') s += star(CX + 30, CY + 30, 5, '#ffffff');
   if (cold >= 60) s += `<path d="M${CX + 50},${CY - 30} q5,8 0,12 q-5,-4 0,-12 Z" fill="#7fc8f8"/>`;
-  s += '</g>';
   if (level >= MAX_LEVEL) s += `<rect x="3" y="3" width="194" height="234" rx="16" fill="none" stroke="#ffd86b" stroke-width="5"/>`;
   return s;
 }
@@ -282,12 +183,12 @@ function makeHairs(seed, day) {
   const nL = Math.ceil(n / 2), nR = n - nL;
   const place = (side, k, m) => {
     const t = m === 1 ? 0.5 : k / (m - 1);
-    const deg = side === 'L' ? 98 + t * 62 : 82 - t * 62;
+    const deg = side === 'L' ? 100 + t * 40 : 80 - t * 40;
     const a = (deg + rr(rng, -6, 6)) * Math.PI / 180;
     const p = NOSTRILS[side];
-    const off = (t - 0.5) * 7;
+    const off = (t - 0.5) * 3;
     const sx = p.x + (side === 'L' ? -off : off) + rr(rng, -1, 1), sy = p.y + rr(rng, -0.5, 1.5);
-    const len = rr(rng, 11, 17) + day * 0.3;
+    const len = rr(rng, 14, 19) + day * 0.3;
     const dx = Math.cos(a), dy = Math.sin(a);
     const bend = rr(rng, -3.5, 3.5);
     const ex = sx + dx * len, ey = sy + dy * len;
@@ -295,7 +196,7 @@ function makeHairs(seed, day) {
     hairs.push({
       side, sx, sy, dx, dy, ex, ey,
       d: `M${sx.toFixed(1)},${sy.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`,
-      width: rr(rng, 1.1, 1.8),
+      width: rr(rng, 1.4, 2.1),
       state: 'out',
     });
   };
@@ -383,7 +284,7 @@ function showIntro() {
 
 // ===== 鏡の前 =====
 function drawFaceLayer() {
-  $('face-layer').innerHTML = avatarLayer(S.look, levelOf(S.power), S.style, { cold: S.cold, inflamed: S.inflamedToday });
+  $('face-layer').innerHTML = avatarLayer(S.look, levelOf(S.power), S.style, { cold: S.cold, inflamed: S.inflamedToday, still: true });
 }
 
 function drawHairLayer() {

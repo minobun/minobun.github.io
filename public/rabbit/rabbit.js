@@ -80,6 +80,9 @@
       case 'sleepy':
         return `<path d="M${l - 5},${y} Q${l},${y + 3} ${l + 5},${y}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/><path d="M${r - 5},${y} Q${r},${y + 3} ${r + 5},${y}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`;
       case 'wink': return dot(l, 3.6) + arc(r);
+      case 'shock':
+        return [l, r].map(x => `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke="${INK}" stroke-width="2.4"/><circle cx="${x}" cy="${y}" r="2" fill="${INK}"/>`).join('');
+      case 'look': return `<circle cx="${l}" cy="${y + 2.5}" r="3.6" fill="${INK}"/><circle cx="${r}" cy="${y + 2.5}" r="3.6" fill="${INK}"/>`;
       default: return dot(l, 3.6) + dot(r, 3.6);
     }
   }
@@ -95,6 +98,8 @@
       case 'omega': return omega;
       case 'small':
         return `<path d="M70,113 Q72.5,119 76,118.5 Q79,118 80,110 Q81,118 84,118.5 Q87.5,119 90,113" ${w}/>`;
+      case 'wavy':
+        return `<path d="M80,110.5 L80,114" ${w}/><path d="M68,118 Q71,114.5 74,118 T80,118 T86,118 T92,118" ${w}/>`;
       case 'o':
         return `<path d="M80,111 L80,114" ${w}/><ellipse cx="80" cy="118.5" rx="3.8" ry="4.3" fill="#ff8fa6" stroke="${INK}" stroke-width="2.5"/>`;
       default: // tongue：プロフィール絵と同じ ω に舌
@@ -114,13 +119,25 @@
     }
   }
 
-  function blush() {
-    return `<ellipse cx="50" cy="111" rx="7.5" ry="4.2" fill="#ff8fa6" opacity="0.45"/><ellipse cx="110" cy="111" rx="7.5" ry="4.2" fill="#ff8fa6" opacity="0.45"/>`;
+  function blush(color, op) {
+    const c = color || '#ff8fa6', o = op || 0.45;
+    return `<ellipse cx="50" cy="111" rx="7.5" ry="4.2" fill="${c}" opacity="${o}"/><ellipse cx="110" cy="111" rx="7.5" ry="4.2" fill="${c}" opacity="${o}"/>`;
   }
 
   // 顔の部品だけ（体は belly で別に描く）
+  // s.blush は true か色（'#e74c3c' など）
   function face(s) {
-    return head(s) + (s.blush ? blush() : '') + eyes(s.eye) + nose() + mouth(s.mouth) + extra(s.extra);
+    const b = s.blush ? blush(typeof s.blush === 'string' ? s.blush : null, typeof s.blush === 'string' ? 0.5 : null) : '';
+    return head(s) + b + eyes(s.eye) + nose() + mouth(s.mouth) + extra(s.extra);
+  }
+
+  function sparkle(x, y, r, color) {
+    r = r || 7;
+    return `<path d="M${x},${y - r} L${x + r * 0.25},${y - r * 0.25} L${x + r},${y} L${x + r * 0.25},${y + r * 0.25} L${x},${y + r} L${x - r * 0.25},${y + r * 0.25} L${x - r},${y} L${x - r * 0.25},${y - r * 0.25} Z" fill="${color || '#ffe066'}"/>`;
+  }
+
+  function sweat(x, y) {
+    return `<path d="M${x},${y} q6,10 0,15 q-6,-5 0,-15 Z" fill="#7ec8ff" stroke="${INK}" stroke-width="1.6"/>`;
   }
 
   // 鼻毛検問官の難易度に合わせた鼻毛。鼻から口の上に垂れる。
@@ -152,5 +169,5 @@
       + belly(spec, 196) + face(spec) + (hairSvg || '') + '</svg>';
   }
 
-  global.Rabbit = { makeSpec, face, belly, noseHair, character, NOSE_TIP, NOSTRIL, INK };
+  global.Rabbit = { makeSpec, face, belly, noseHair, character, sparkle, sweat, NOSE_TIP, NOSTRIL, INK, FURS, BELLY };
 })(typeof window !== 'undefined' ? window : globalThis);
