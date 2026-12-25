@@ -1,10 +1,10 @@
 # みのむねっと（minobun.github.io）
 
-個人が作っている小さなブラウザアプリとゲームのサイトです。
+個人が作っている小さなブラウザゲームのサイトです。
 
-## 会う前の5分チェック
-デートや人に会う直前に、スマホのインカメを鏡にして身だしなみを確かめる無料のブラウザアプリです。寝癖、後頭部・襟足、目やに、鼻毛、ヒゲの剃り残しを、顔の位置に合わせて順番にアップにして見られます。インストールも登録も要りません。カメラの映像は保存も送信もせず、顔の位置を探す処理も端末の中で動きます。
-
-- [会う前の5分チェック（インカメで確かめる）](https://minobun.github.io/date-check/): スマホのブラウザで開いて使うアプリ
-- [デート前の身だしなみチェックリスト](https://minobun.github.io/date-check/checklist/): カメラを使わず、上から順にタップして確かめるチェックリスト
-- [身だしなみの確かめ方と直し方](https://minobun.github.io/date-check/howto/): 見るところ、手で確かめる方法、その場での直し方とよくある質問
+- [距離ならべ](https://minobun.github.io/kyori-narabe/): 都市を距離の順にならべるゲーム
+- [鼻毛検問官](https://minobun.github.io/nose-hair-inspector/)
+- [鼻毛まちがい探し](https://minobun.github.io/nose-hair-spot/)
+- [整えるほど強くなる](https://minobun.github.io/totonoeru/)
+- [鼻毛、どう伝える？](https://minobun.github.io/nose-hair-tsutaekata/)
+- [プライバシーとクレジット](https://minobun.github.io/about-games/)

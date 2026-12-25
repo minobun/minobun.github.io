@@ -13,7 +13,6 @@ export default function Home() {
                     { text: "2026-12-24 「米粉パンつくりたい」を再開しました。", href: "https://komeko-pan-tsukuritai.com/" },
                     { text: "2026-12-24 「鼻毛、どう伝える？」を公開しました。", href: "/nose-hair-tsutaekata/" },
                     { text: "2026-12-24 「整えるほど強くなる」を公開しました。", href: "/totonoeru/" },
-                    { text: "2026-12-24 「会う前の5分チェック」を公開しました。", href: "/date-check/" },
                     { text: "2026-12-24 「鼻毛まちがい探し」を公開しました。", href: "/nose-hair-spot/" },
                     { text: "2026-12-23 「鼻毛検問官」を公開しました。", href: "/nose-hair-inspector/" },
                     { text: "2026-12-23 「距離ならべ」を公開しました。", href: "/kyori-narabe/" },
